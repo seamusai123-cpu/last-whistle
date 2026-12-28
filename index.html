@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #side svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4}
 #lives{font-size:16px}
 #hqbar{height:8px;width:104px;margin:5px auto 2px;background:#0d0b08d0;border:1px solid #0d0b08}#hqbar i{display:block;height:100%;width:100%;background:#d8c48c}
-#acts button{pointer-events:auto}#order,#build{position:absolute;min-height:56px;width:88px;background:#2e2a1ce6;border:3px solid #8d7f56;font-weight:700;font-size:20px}#order{right:20px;bottom:130px}#build{right:122px;bottom:46px}#order:active,#build:active{background:#5b5130}
+#acts button{pointer-events:auto}#smoke{right:20px;bottom:196px}#guns{right:20px;bottom:262px}#smoke.none,#guns.none{opacity:.4}#smoke b,#guns b{color:#f0c960}#order,#build,#smoke,#guns{position:absolute;min-height:56px;width:88px;background:#2e2a1ce6;border:3px solid #8d7f56;font-weight:700;font-size:20px}#order{right:20px;bottom:130px}#build{right:122px;bottom:46px}#order:active,#build:active,#smoke:active,#guns:active{background:#5b5130}
 #ready,#placing{position:absolute;pointer-events:auto;left:50%;transform:translateX(-50%)}@media(max-width:500px){#ready{left:auto!important;right:14px;transform:none!important}}#ready{top:88px;white-space:nowrap;font-size:18px}
 #placing{bottom:206px;display:flex;gap:10px;align-items:center;white-space:nowrap;text-shadow:0 1px 3px #000}#placing button{min-height:52px}#put:disabled{background:#5a4a40;color:#c5b9a5}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;width:min(100%,760px)}.over h3{margin:14px 0 8px;font-size:22px}
@@ -60,6 +60,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #title h1{font-size:clamp(62px,19vw,118px);color:#f3e9d2;text-shadow:0 3px 0 #1b1712a0}
 #title p{margin:12px 0 0;font-size:21px;max-width:19em;text-shadow:0 1px 5px #000}
 #go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#go .pair{display:flex;gap:10px;flex-basis:100%}#go .pair .main{flex:0 0 172px;padding-inline:12px}
 #go p{flex-basis:100%;margin:0;font-size:18px}
 #cards{display:grid;gap:12px;width:min(100%,430px)}
 #cards button{display:grid;grid-template-columns:62px 1fr;gap:14px;align-items:center;text-align:left;background:var(--panel);padding:13px 16px 13px 13px;border:2px solid var(--line);min-height:92px}
@@ -89,12 +90,12 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   <div id="banner"><h2></h2><p></p></div>
   <button id="ready" class="alt" hidden>Blow the whistle now</button>
   <div id="placing" hidden><b id="what"></b><button id="put" class="main">Place</button><button id="stop" class="alt">Done</button></div>
-  <div id="acts"><button id="order" aria-label="Squad order"></button><button id="build">Build</button><button id="bomb" aria-label="Throw bomb"><svg viewBox="0 0 48 48"><ellipse cx="23" cy="29" rx="12" ry="15" fill="#6f6a3e"/><path d="M12 24h22M11 31h24M18 15v28M28 15v28" stroke="#35321c" stroke-width="2.5"/><path d="M18 13h10v-5h-10zM28 9q9 2 9 15" fill="none" stroke="#c9bd8c" stroke-width="3"/></svg><b></b></button></div>
+  <div id="acts"><button id="order" aria-label="Squad order"></button><button id="build">Build</button><button id="smoke" hidden>Smoke <b></b></button><button id="guns" hidden>Guns <b></b></button><button id="bomb" aria-label="Throw bomb"><svg viewBox="0 0 48 48"><ellipse cx="23" cy="29" rx="12" ry="15" fill="#6f6a3e"/><path d="M12 24h22M11 31h24M18 15v28M28 15v28" stroke="#35321c" stroke-width="2.5"/><path d="M18 13h10v-5h-10zM28 9q9 2 9 15" fill="none" stroke="#c9bd8c" stroke-width="3"/></svg><b></b></button></div>
 </div>
 
 <section id="title" class="over">
-  <div><h1>Last<br>Whistle</h1><p>Hold your trench with your squad for 12 waves, until relief arrives.</p></div>
-  <div id="go"><button id="start" class="main">Over the top</button><button id="cont" class="alt" hidden></button><p id="best">Drag anywhere to move. You fire on your own.</p><p id="offline" role="status">Saving the game to this phone</p></div>
+  <div><h1>Last<br>Whistle</h1><p>Hold your trench for 12 waves, or lead your squad out and take theirs.</p></div>
+  <div id="go"><div class="pair"><button id="start" class="main">Hold the line</button><button id="cont" class="alt" hidden></button></div><div class="pair"><button id="attack" class="main">Over the top</button><button id="cont2" class="alt" hidden></button></div><p id="best">Drag anywhere to move. You fire on your own.</p><p id="offline" role="status">Saving the game to this phone</p></div>
 </section>
 <section id="pick" class="over" hidden><h2></h2><p>Choose one supply before the next whistle.</p><div id="cards"></div></section>
 <section id="shop" class="over" hidden><h2>Quartermaster</h2><p id="have"></p><div class="tiles" id="builds"></div><h3>Recruit</h3><div class="tiles" id="men"></div><button id="shut" class="alt">Back to the line</button></section>
@@ -103,15 +104,19 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
 <script>
 {
-const $=s=>document.querySelector(s), TAU=Math.PI*2, {sin,cos,abs,min,max,hypot,atan2,floor}=Math;
+const $=s=>document.querySelector(s), TAU=Math.PI*2, {sin,cos,abs,min,max,hypot,atan2,floor,ceil}=Math;
 const R=(a=1,b=0)=>b+Math.random()*(a-b), pickOf=a=>a[floor(R(a.length))], clamp=(v,a,b)=>max(a,min(b,v));
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv=$('#view'), g=cv.getContext('2d',{alpha:false});
 const store={get(k){try{return JSON.parse(localStorage.getItem('lastwhistle.'+k))}catch{return null}},set(k,v){try{v===null?localStorage.removeItem('lastwhistle.'+k):localStorage.setItem('lastwhistle.'+k,JSON.stringify(v))}catch{}}};
 
 /* ---------- Tuning: change these to rebalance ---------- */
-const W=1100,H=1500,GOAL=12;          // map size, waves to win
-const ETY=110,TY=960,HQY=1190,ROAD=1420;  // enemy trench, your trench, bunker, supply road
+const W=1100,GOAL=12;                    // map width, waves to win
+// Map height, enemy line, the trench your men stand in, bunker, supply road. setMap() fills these in for each mode
+let H=1500,ETY=110,TY=960,HQY=1190,ROAD=1420,HOME=960,FY=0,LINES=[960],KEEP=[960,110];
+const MAPS={hold:{H:1500,ETY:110,HOME:960,HQY:1190,ROAD:1420},attack:{H:1760,ETY:-30,HOME:1500,HQY:1665,ROAD:1990,FY:640}};
+function setMap(m){({H,ETY,HOME,HQY,ROAD,FY=0}=MAPS[m]);TY=HOME;LINES=FY?[HOME,FY]:[HOME];KEEP=FY?LINES:[HOME,ETY]}
+const SECTORS=['Crow Trench','Elbow Trench','Chalk Alley','Brick Row','The Citadel']; // the trenches to take, in order
 const DX=W/2+120,DY=1130,CRATE=9;         // depot position, supplies per crate
 const BASE={hp:100,speed:114,dmg:30,rate:.5,range:270,bombs:3};
 const FOES={
@@ -121,7 +126,8 @@ const FOES={
   gunner: {hp:75, sp:34, r:11,cost:2.6,from:5, range:270,dmg:7, cd:3.4,helm:'stahl', coat:'#74858a'},
   flamer: {hp:95, sp:50, r:11,cost:3,  from:6, range:78, dmg:20,cd:2.4,helm:'mask',  coat:'#77705c'},
   armour: {hp:210,sp:32, r:13,cost:3.4,from:8, range:0,  dmg:20,cd:1.2,helm:'stahl', coat:'#82908e',plate:1},
-  tank:   {hp:620,sp:24,r:40,cost:0,  from:99,range:320,dmg:22,cd:3.8}
+  tank:   {hp:620,sp:24,r:40,cost:0,  from:99,range:320,dmg:22,cd:3.8},
+  nest:   {hp:280,sp:0, r:24,cost:0,  from:99,range:310,dmg:9, cd:2.4}
 };
 const UPS=[
   ['bolt','Quick bolt',5,'Fire 18% faster','M4 30h24l6-6h10M22 30v8M30 24l6-10M36 14a2 2 0 1 0 4 0 2 2 0 1 0-4 0'],
@@ -297,13 +303,13 @@ for(const k in LOOK){const o=LOOK[k]={...LOOK[k],...(FOES[k]?{coat:FOES[k].coat,
 spr.tank=bake(140,72,62,64,drawTank);
 spr.dog=[0,1,2,3].map(i=>bake(40,30,18,27,c=>drawDog(c,i/4*TAU)));
 const blob=(r,stops)=>{const c=make(r*2,r*2),x=c.getContext('2d'),q=x.createRadialGradient(r,r,0,r,r,r);stops.forEach((s,i)=>q.addColorStop(i/(stops.length-1),s));x.fillStyle=q;x.fillRect(0,0,r*2,r*2);return c};
-const GLOW=blob(64,['#fff3c4ff','#ffb24ab0','#d2501c40','#d2501c00']),SMOKE=blob(48,['#2c2720c0','#2c272080','#2c272000']),PALE=blob(48,['#a79c86a0','#a79c8650','#a79c8600']),GAS=blob(64,['#b3a63cb0','#a3983078','#8f862800']);
+const SMOG=blob(48,['#c4bfaeb0','#b1ab9a70','#b1ab9a00']),GLOW=blob(64,['#fff3c4ff','#ffb24ab0','#d2501c40','#d2501c00']),SMOKE=blob(48,['#2c2720c0','#2c272080','#2c272000']),PALE=blob(48,['#a79c86a0','#a79c8650','#a79c8600']),GAS=blob(64,['#b3a63cb0','#a3983078','#8f862800']);
 
 /* ---------- Ground: mud, trenches, craters, wire ---------- */
 const GS=1.25,CX=W/2;let ground,gc,craters,wires,stumps,bags=[];
 // The trench zigzags in fire bays; this gives its centre line at any x
 const bay=x=>{const p=((x%220)+220)%220/220;return p<.4?0:p<.5?(p-.4)*10:p<.9?1:1-(p-.9)*10};
-const ty=x=>TY+bay(x)*34,inTrench=o=>abs(o.y-ty(o.x))<21||abs(o.x-CX)<17&&o.y>TY&&o.y<HQY-20;
+const ty=x=>TY+bay(x)*34,inTrench=o=>LINES.some(y=>abs(o.y-y-bay(o.x)*34)<21)||abs(o.x-CX)<17&&o.y>HOME&&o.y<HQY-20;
 const bagSpr=[['#93805a',0],['#87754f',.05],['#a08c63',-.05]].map(([k,a])=>bake(30,20,15,10,c=>{c.rotate(a);c.fillStyle='#17120c';c.beginPath();c.roundRect(-13,-8,26,16,7);c.fill();c.fillStyle=k;c.beginPath();c.roundRect(-12,-7,24,13,6);c.fill();c.fillStyle='#0003';c.fillRect(-9,2,18,3);c.fillStyle='#fff2';c.fillRect(-8,-6,15,1.5)}));
 const bag=(c,x,y,i)=>c.drawImage(bagSpr[abs(floor(i))%3].c,x-15,y-10,30,20);
 function paintCrater(x,y,r,fresh){
@@ -327,17 +333,18 @@ function paintTrench(off,mine){
   if(mine)for(let x=0,i=0;x<W+20;x+=23,i++)if(abs(x-CX)>30)bags.push({x,y:ty(x)+32,i});
 }
 function buildGround(){
-  if(!ground){ground=make(W*GS,H*GS);gc=ground.getContext('2d')}
+  if(!ground||ground.height!=H*GS){ground=make(W*GS,H*GS);gc=ground.getContext('2d')}
   const c=gc;c.setTransform(GS,0,0,GS,0,0);c.fillStyle='#5b4a33';c.fillRect(0,0,W,H);bags=[];
   for(let i=0;i<520;i++){c.fillStyle=pickOf(['#40331f38','#57472f40','#33291b30','#66543828','#3b3a2c38']);c.beginPath();c.ellipse(R(W),R(H),R(90,14),R(42,8),R(.6,-.6),0,TAU);c.fill()}
   for(let i=0;i<4800;i++){c.fillStyle=pickOf(['#2b2116','#6a573b','#362b1c','#7b6748']);c.globalAlpha=R(.55,.15);c.fillRect(R(W),R(H),R(5,1),R(2.6,1))}c.globalAlpha=1;
   c.fillStyle='#4a3b27';c.fillRect(0,ROAD-24,W,48);c.strokeStyle='#33281a';c.lineWidth=6;for(const o of [-10,9]){c.setLineDash([9,4]);c.beginPath();c.moveTo(0,ROAD+o);c.lineTo(W,ROAD+o);c.stroke()}c.setLineDash([]);
   c.strokeStyle='#75703f';c.lineWidth=1.2;for(let i=0;i<270;i++){const x=R(W),y=R(H);c.beginPath();for(let j=-2;j<3;j++){c.moveTo(x+j,y);c.lineTo(x+j*2.4,y-R(9,4))}c.stroke()}
   for(let i=0;i<40;i++){const x=R(W-40,40),y=R(H-40,200);c.strokeStyle='#4d5a33';c.lineWidth=1.3;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-8);c.stroke();c.fillStyle='#c22a1f';c.beginPath();c.ellipse(x,y-9,3.2,2.4,0,0,TAU);c.fill();c.fillStyle='#1b120d';c.fillRect(x-.8,y-9.6,1.6,1.6)}
-  craters=[];for(let i=0,t=0;i<17&&t<400;t++){const r=R(48,27),x=R(W-60,60),y=R(TY-r-75,ETY+130);if(craters.every(o=>hypot(o.x-x,o.y-y)>o.r+r+30)){craters.push({x,y,r});paintCrater(x,y,r);i++}}
-  paintTrench(ETY-TY,0);paintTrench(0,1);
-  wires=[];for(let i=0,t=0;i<6&&t<200;t++){const x=R(W-190,40),y=R(TY-190,ETY+230),w=R(150,90);if(wires.every(o=>abs(o.y-y)>60||abs(o.x-x)>200)){wires.push({x,y,w});i++}}
-  stumps=[...Array(11)].map((_,i)=>({x:R(W-40,40),y:i<8?R(TY-110,ETY+90):R(ROAD-50,TY+130),h:R(86,38),l:R(.2,-.2),s:R(99)})).filter(s=>s.y<TY||abs(s.x-CX)>190);
+  craters=[];for(let i=0,t=0;i<(FY?27:17)&&t<500;t++){const r=R(48,27),x=R(W-60,60),y=R(TY-r-75,ETY+130);if((!FY||abs(y-FY-17)>r+75)&&craters.every(o=>hypot(o.x-x,o.y-y)>o.r+r+30)){craters.push({x,y,r});paintCrater(x,y,r);i++}}
+  paintTrench((FY||ETY)-TY,0);if(FY)for(let x=0,i=0;x<W+20;x+=22,i++)bag(gc,x,FY+bay(x)*34+31,i);paintTrench(0,1);
+  wires=[];if(FY){for(let k=0;k<2;k++)for(let x=R(60,-30)+k*70;x<W-60;){const w=R(150,90);wires.push({x,y:FY+135+k*75+R(12,-12),w});x+=w+R(105,55)}}
+  else for(let i=0,t=0;i<6&&t<200;t++){const x=R(W-190,40),y=R(TY-190,ETY+230),w=R(150,90);if(wires.every(o=>abs(o.y-y)>60||abs(o.x-x)>200)){wires.push({x,y,w});i++}}
+  stumps=[...Array(11)].map((_,i)=>({x:R(W-40,40),y:i<8?R(TY-110,ETY+90):R(ROAD-50,TY+130),h:R(86,38),l:R(.2,-.2),s:R(99)})).filter(s=>(s.y<TY||abs(s.x-CX)>190)&&(!FY||abs(s.y-FY-20)>90));
 }
 function drawWire(w){
   const n=max(2,Math.round(w.w/42)),st=w.w/n;g.lineCap='round';
@@ -365,6 +372,7 @@ const SB={
   hq:bake(180,130,90,104,c=>{c.fillStyle='#0006';c.beginPath();c.ellipse(4,6,78,16,0,0,TAU);c.fill();box(c,-66,-46,132,50,'#54422a',3);for(let i=0;i<4;i++)box(c,-70,-46+i*12,140,11,i%2?'#735938':'#80643f',5);box(c,-17,-38,34,44,'#17120c',2);box(c,-21,-42,42,6,'#94754a');for(let r=0;r<2;r++)for(let i=0;i<7-r;i++)bag(c,-66+i*22+r*11,-52-r*10,i+r);for(const s of [-1,1])for(let r=0;r<2;r++)for(let i=0;i<2;i++)bag(c,s*(38+i*22),2-r*10,i+r);c.fillStyle='#15120d';c.fillRect(48,-100,3,46);c.fillStyle='#c22a1f';c.beginPath();c.moveTo(51,-99);c.quadraticCurveTo(64,-104,78,-97);c.lineTo(76,-80);c.quadraticCurveTo(64,-86,51,-82);c.fill();c.lineWidth=1.3;c.stroke()}),
   depot:bake(80,60,40,46,c=>{c.fillStyle='#0005';c.beginPath();c.ellipse(2,3,34,8,0,0,TAU);c.fill();crate(c,-18,2);crate(c,3,2);crate(c,23,4,.9);crate(c,-8,-12);crate(c,13,-11)}),
   truck:bake(130,70,65,58,c=>{c.fillStyle='#0006';c.beginPath();c.ellipse(2,2,56,8,0,0,TAU);c.fill();box(c,-52,-22,96,12,'#4c4a32');box(c,-54,-48,62,28,'#8b8762',7);c.strokeStyle='#0004';for(const x of [-38,-22,-7]){c.beginPath();c.moveTo(x,-48);c.lineTo(x,-20);c.stroke()}cross(c,-46,-31,0);box(c,12,-42,18,24,'#6c6a45',3);box(c,16,-39,11,9,'#b9b698');box(c,30,-30,23,16,'#6c6a45',3);for(const x of [-36,36]){c.fillStyle='#1b1712';c.beginPath();c.arc(x,-8,10,0,TAU);c.fill();c.fillStyle='#7d6a4a';c.beginPath();c.arc(x,-8,4.5,0,TAU);c.fill()}}),
+  flag:bake(80,110,40,94,c=>{c.fillStyle='#0005';c.beginPath();c.ellipse(2,3,32,8,0,0,TAU);c.fill();box(c,-1.5,-90,4,90,'#8f7350');for(let r=0;r<2;r++)for(let i=0;i<3-r;i++)bag(c,-20+i*20+r*10,-2-r*9,i+r)}),
   crate:bake(26,24,13,19,c=>crate(c,0,0))
 };
 /* ---------- What supplies can buy: change costs and strength here ---------- */
@@ -378,7 +386,9 @@ const BUILD={
   rifle:{n:'Rifleman',cost:12,d:'Mans the line',man:1,icon:'M10 20q0-12 12-12t12 12zM6 20h32M14 24q0 10 8 10t8-10'},
   mg:   {n:'Lewis gunner',cost:26,d:'Steady bursts',man:1,icon:'M4 24h30v-5H4zM34 21h6M10 24l-3 11M24 24l4 11M12 19a8 4 0 0 1 16 0'},
   medic:{n:'Medic',cost:20,d:'Patches men up',man:1,icon:'M8 12h28v22H8zM16 12V8h12v4M22 17v12M16 23h12'},
-  sapper:{n:'Sapper',cost:18,d:'Hauls and repairs',man:1,icon:'M8 38L28 14M20 8q14 0 18 12l-8-4-6-6z'}
+  sapper:{n:'Sapper',cost:18,d:'Hauls and repairs',man:1,icon:'M8 38L28 14M20 8q14 0 18 12l-8-4-6-6z'},
+  smoke:{n:'Smoke shells',cost:9,d:'Blinds their guns',call:1,icon:'M8 30a8 8 0 0 1 4-15 11 11 0 0 1 20-2 9 9 0 0 1 4 17zM12 37h20'},
+  guns: {n:'Gun barrage',cost:20,d:'Pins and breaks nests',call:1,icon:'M22 4v14M22 18l-5-6M22 18l5-6M8 36q14-14 28 0M14 28l-6-4M30 28l6-4M22 26v-3'}
 };
 const MEN={rifle:{hp:75,sp:88,range:255,dmg:13,cd:1.3},mg:{hp:85,sp:74,range:265,dmg:7,cd:2.8},medic:{hp:75,sp:98,range:150,dmg:9,cd:1.4},sapper:{hp:80,sp:100,range:150,dmg:9,cd:1.4}};
 
@@ -488,8 +498,10 @@ let lensNow='';function lensFilter(){
 /* ---------- Game state ---------- */
 let mode='title',G,P,men,builds,foes,shots,shells,parts,gas,drops,crates,truck,dog,place=null,cam={x:0,y:0},view={w:400,h:700,s:1},now=0,rain=[],best=store.get('best2')||{wave:0,kills:0};
 const up=k=>P.up[k]||0,maxHp=()=>BASE.hp+25*up('kit'),menHp=k=>MEN[k].hp*(1+.25*up('grit'));
-const save=()=>store.set('run2',{v:2,wave:G.wave,kills:G.kills,sup:G.sup,lives:G.lives,hq:G.hq.hp,hp:max(40,P.hp),bombs:P.bombs,up:P.up,endless:G.endless,men:men.map(m=>m.k),builds:builds.map(b=>[b.k,b.x,b.y,Math.round(b.hp)])});
-function addMan(k,x=CX+R(20,-20),y=HQY+14){
+const lvl=()=>G.atk?G.wave*2:G.wave,runKey=()=>G.atk?'atk1':'run2'; // how hard the enemy is
+const pack=()=>({v:2,atk:G.atk?1:0,smoke:G.atk?.smoke,guns:G.atk?.guns,wave:G.wave,kills:G.kills,sup:G.sup,lives:G.lives,hq:G.hq.hp,hp:max(40,P.hp),bombs:P.bombs,up:P.up,endless:G.endless,men:men.map(m=>m.k),builds:builds.map(b=>[b.k,b.x,b.y,Math.round(b.hp)])}),save=()=>store.set(runKey(),pack());
+const base=()=>!G?.atk?{x:CX,y:HQY+14}:G.atk.taken?{x:CX,y:FY+70}:{x:CX,y:HOME+14}; // where fresh men arrive
+function addMan(k,x=base().x+R(20,-20),y=base().y){
   const used=men.map(m=>m.post);let i=0;while(used.includes(i))i++;
   // 16 posts span the trench; later men fill the gaps between them, then stand a little forward or back
   const lap=floor(i/16),j=i%16,gap=[0,33,16,-16][lap%4],row=[4,-5,12,3][lap%4];
@@ -497,30 +509,83 @@ function addMan(k,x=CX+R(20,-20),y=HQY+14){
   men.push({k,ally:1,x,y,hp:menHp(k),post:i,px:clamp(CX+(j%2?-1:1)*(34+floor(j/2)*66)+gap,24,W-24),row,back,cd:R(1),burst:0,ang:-1.5,step:R(6),hit:0,kick:0,vx:0,vy:0});
 }
 const addBuild=(k,x,y,hp)=>{const b={k,d:BUILD[k],x,y,hp:hp||BUILD[k].hp,mhp:BUILD[k].hp,cd:1,burst:0,ang:-1.5,hit:0,st:1};if(k=='wire'){b.w=84;b.wx=x-42}builds.push(b);return b};
-function newRun(s){freshFx();
-  buildGround();s=s||{};
+function newRun(s){freshFx();s=s||{};setMap(s.atk?'attack':'hold');buildGround();
   G={wave:s.wave||1,kills:s.kills||0,sup:s.sup??50,lives:s.lives??3,endless:!!s.endless,order:'hold',queue:[],t:0,spawn:0,shell:6,gas:8,over:0,lull:0,hq:{k:'hq',x:CX,y:HQY,hp:s.hq||900,mhp:900,st:1,hit:0,d:{r:58}}};
   P={x:CX+20,y:TY+20,vx:0,vy:0,hp:s.hp||BASE.hp,bombs:s.bombs??BASE.bombs,up:s.up||{},cd:0,lewis:2,burst:0,bcd:0,shot:0,mel:0,mort:3,ang:-1.5,fx:0,fy:-1,step:0,hit:0,still:0,kick:0,load:0,dead:0};
+  if(s.atk)G.atk={phase:'ready',taken:0,smoke:s.smoke??2,guns:s.guns??1,smokes:[],calls:[],nests:[],creep:null,reserve:5+G.wave*4,next:10,total:1};
   men=[];builds=[];foes=[];shots=[];shells=[];parts=[];gas=[];drops=[];crates=[];truck=null;dog=null;place=null;
   for(const k of s.men||['rifle','rifle','rifle','mg','sapper']){addMan(k);const m=men[men.length-1];m.x=m.px;m.y=ty(m.px)}
+  if(G.atk){assemble();return}
   if(s.builds)for(const b of s.builds)addBuild(...b);else{addBuild('nest',CX-130,TY-72);addBuild('wire',CX-40,TY-150);addBuild('wire',CX+60,TY-150);addBuild('wall',CX+120,TY-70)}
   follow(1);show('play');lull(G.wave==1?16:24);
 }
+/* ---------- Over the top: cross no man's land, take their trench, hold it ---------- */
+const ATTACK={men:['rifle','rifle','rifle','rifle','rifle','rifle','mg','medic','sapper'],sup:45,lives:3};
+const newAttack=()=>newRun({atk:1,sup:ATTACK.sup,lives:ATTACK.lives,men:ATTACK.men,bombs:4});
+const alive=()=>foes.filter(e=>!e.flee&&!e.dead);
+function assemble(){
+  G.side=SIDE[1];const A=G.atk,n=G.wave,l=lvl(),post=(k,x,y)=>{spawn(k);const e=foes[foes.length-1];e.x=x;e.y=y??FY+bay(x)*34+R(9,-5);e.post={x:e.x,y:e.y};return e};
+  const nests=1+ceil(n*.7),extra=max(0,men.length-9-n*2),guard=ceil(8+n*4+extra*.45),kinds=Object.keys(FOES).filter(k=>FOES[k].from<=l&&k!='armour');
+  for(let i=0;i<nests;i++){const x=(i+.5)/nests*W+R(60,-60);post('nest',clamp(x,70,W-70),FY+88)}
+  for(let i=0;i<guard;i++)post(R()<.6?'rifle':pickOf(kinds),clamp((i+R(.9,.1))/guard*W,25,W-25));
+  for(const m of men){m.x=lane(m);m.y=ty(m.x)+m.row}
+  A.total=foes.length;G.order='hold';P.y=HOME+20;follow(1);show('play');G.lull=n==1?22:18;save();
+  banner(SECTORS[n-1]||`Trench ${n}`,n==1?'Wait for the whistle, then stay behind our barrage':n==2?'Gas ahead. Smoke hides you, craters shield you':n==3?'Expect a tank when they come back':`${nests} machine gun nests. Use smoke and guns`);
+}
+// Before their trench is taken, your men bunch up around the lane you choose
+const lane=m=>clamp((P?P.x:CX)+(m.px-CX)*.46,24,W-24);
+function goOver(){
+  const A=G.atk;A.phase='assault';G.t=0;G.shell=7;G.gas=9;A.creep={y:HOME-235,t:0,hold:3};
+  play('whistle');play('charge',{wait:.9});play('foewhistle',{wait:2.4});banner('Over the top','Follow the shells. When they lift, rush the trench');
+}
+function callSmoke(){const A=G?.atk;if(!A||mode!='play'||P.dead||A.smoke<1||A.phase=='ready')return;A.smoke--;play('mortar',{v:.7});
+  for(let i=0;i<5;i++)A.smokes.push({x:P.x+(i-2)*88+R(14,-14),y:P.y-135+abs(i-2)*20+R(12,-12),t:-.5-abs(i-2)*.12,T:R(15,13),R:R(88,74),r:0});play('hiss',{wait:.5,at:{x:P.x,y:P.y-120}})}
+function callGuns(){const A=G?.atk;if(!A||mode!='play'||P.dead||A.guns<1||A.phase=='ready')return;const t=nearest(P,750,foes.filter(e=>e.k=='nest'))||cluster(P,600,90)||nearest(P,700);if(!t)return banner('No target in reach');
+  A.guns--;play('kit');play('fall',{at:t,v:.9});for(let i=0;i<8;i++)A.calls.push({x:t.x+(i?R(75,-75):0),y:t.y+(i?R(45,-45):0),t:.7+i*.3})}
+// Is there smoke between two people?
+const smoked=(a,b)=>G.atk.smokes.some(c=>{if(c.r<25)return false;const dx=b.x-a.x,dy=b.y-a.y,k=clamp(((c.x-a.x)*dx+(c.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);return hypot(a.x+dx*k-c.x,a.y+dy*k-c.y)<c.r*.72});
+function attackTick(dt){
+  const A=G.atk;
+  for(const c of A.smokes){c.t+=dt;c.x+=4*dt;c.r=c.t<0?0:c.R*min(1,c.t/.9)*min(1,(c.T-c.t)/2.5)}A.smokes=A.smokes.filter(c=>c.t<c.T);
+  for(const c of A.calls)if((c.t-=dt)<=0)incoming(clamp(c.x,20,W-20),c.y,.55,58,95,{mine:1,pins:3});A.calls=A.calls.filter(c=>c.t>0);
+  // the creeping barrage: a wall of our own shells that walks up to their trench
+  const c=A.creep;if(c){if(c.y>FY+165)c.y-=25*dt;else c.hold-=dt;
+    if((c.t-=dt)<=0){c.t=.3;incoming(clamp(P.x+R(330,-330),20,W-20),c.y+R(38,-38),.6,46,20,{mine:1,pins:2.2,soft:1})}
+    if(c.hold<=0){A.creep=null;if(A.phase=='assault'&&!P.dead)banner('Guns lifted','Into the trench!')}}
+  if(A.phase!='assault')return;
+  const us=(P.dead?men:[P,...men]).filter(f=>f.y<FY+62),left=alive(),stand=left.filter(e=>e.k!='nest');A.breach=us.length;
+  if(A.reserve>0&&G.t>14&&(A.next-=dt)<=0&&left.length<A.total){A.next=max(2.6,6.5-G.wave*.7);A.reserve--;spawn(R()<.5?'raider':'rifle');const e=foes[foes.length-1];if(e.k=='rifle')e.post={x:e.x,y:FY+bay(e.x)*34}}
+  if(us.length&&stand.length<=max(2,A.total*.1)&&(us.length>=stand.length||!stand.length))takeTrench();
+}
+function takeTrench(){
+  const A=G.atk;A.phase='dig';A.taken=1;A.creep=null;A.calls=[];
+  for(const e of foes){if(e.k=='nest'){e.dead=1;A.nests.push(e)}else{e.flee=1;e.post=null;e.aim=e.burst=0}}foes=foes.filter(e=>!e.dead);
+  TY=FY;A.bunker=G.hq;G.hq={k:'flag',x:CX,y:FY+118,hp:460+30*G.wave,mhp:460+30*G.wave,st:1,hit:0,d:{r:26}};
+  for(const e of A.nests.slice(0,2))addBuild('nest',clamp(e.x,60,W-60),FY-62,190); // their guns, turned round
+  G.order='hold';G.lull=26;G.side=SIDE[floor(R(3))];G.sup+=22+6*G.wave;P.hp=min(maxHp(),P.hp+35);P.bombs=min(9,P.bombs+2);shells=shells.filter(q=>q.mine);
+  for(const m of men)m.hp=min(menHp(m.k),m.hp+25);play('cheer');play('whistle',{wait:.7,v:.7});play('drop',{wait:.3});cancelPlace();
+  offer(`${SECTORS[G.wave-1]||'Trench '+G.wave} is ours`,'Choose one supply. Then dig in, because they will be back.');
+}
+function nextTrench(){const back=builds.reduce((a,b)=>a+b.d.cost*.4*b.hp/b.mhp,0);newRun({...pack(),wave:G.wave+1,sup:Math.round(G.sup+back),builds:null})}
+
 const SIDE=[['left',.2],['centre',.5],['right',.8]];
 function lull(t){G.lull=t;G.side=SIDE[floor(R(3))];callTruck();save();
   banner(G.wave==1?'Dig in':'Build and rest',G.wave==1?'Build, recruit, and get to your trench':`They are massing on the ${G.side[0]}`)}
 function callTruck(){if(!truck)truck={x:-80,n:3+(G.wave>5)}}
 function startWave(){
-  const n=G.wave;G.lull=0;G.queue=[];G.t=0;G.spawn=.5;G.shell=8;G.gas=9;
-  let left=12+n*6+n*n*.95;const kinds=Object.keys(FOES).filter(k=>FOES[k].from<=n);
+  if(G.atk?.phase=='ready'){G.lull=0;return goOver()}
+  const n=lvl(),A=G.atk;G.lull=0;G.queue=[];G.t=0;G.spawn=.5;G.shell=8;G.gas=9;
+  let left=(12+n*6+n*n*.95)*(A?1.2+max(0,men.length-9-G.wave*2)*.035:1);/* a bigger squad draws a bigger answer */const kinds=Object.keys(FOES).filter(k=>FOES[k].from<=n);
   while(left>0){const k=R()<.45?pickOf(['rifle','raider']):pickOf(kinds);G.queue.push(k);left-=FOES[k].cost}
-  if(n%4==0)for(let i=0;i<floor(n/4);i++)G.queue.splice(floor(R(6)),0,'tank');
+  if(A){A.phase='counter';for(let i=0;i<floor((G.wave-1)/2);i++)G.queue.splice(floor(R(8,3)),0,'tank')}
+  else if(n%4==0)for(let i=0;i<floor(n/4);i++)G.queue.splice(floor(R(6)),0,'tank');
   play('whistle');play('foewhistle',{wait:1.5,pan:G.side[1]*2-1});play('charge',{wait:2.3,v:.9,pan:G.side[1]*1.6-.8});
+  if(A)return banner('Counter-attack',`From the ${G.side[0]}. Hold the flag`);
   banner(n==GOAL&&!G.endless?'Last wave':'Wave '+n,({2:'Shells incoming. Watch the red rings',3:'Gas! And men with grenades',4:'A tank is coming. Use bombs and field guns',5:'Machine gunners',6:'Flamethrowers. Keep them out of the trench',8:'Armoured men and more tanks',12:'Relief is on its way'})[n]||`Attack on the ${G.side[0]}`);
 }
 let bt;function banner(a,b=''){const e=$('#banner');e.children[0].textContent=a;e.children[1].textContent=b;e.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>e.classList.remove('on'),2800)}
 function spawn(k){
-  const d=FOES[k],n=G.wave,x=clamp(R()<.65?W*G.side[1]+R(150,-150):R(W-40,40),40,W-40),hp=d.hp*(1+.115*(n-1));
+  const d=FOES[k],n=lvl(),x=clamp(R()<.65?W*G.side[1]+R(150,-150):R(W-40,40),40,W-40),hp=d.hp*(1+.115*(n-1));
   foes.push({k,d,x,y:ETY+R(20,-20)-(k=='tank'?70:0),hp,mhp:hp,vx:0,vy:0,cd:R(1.6,.5),aim:0,burst:0,step:R(6),ang:1.5,hit:0,side:R()<.5?1:-1,mg:2});
 }
 const inCrater=o=>craters.find(c=>hypot(c.x-o.x,(c.y-o.y)/.78)<c.r*.92);
@@ -528,22 +593,26 @@ const inWire=o=>wires.some(w=>o.x>w.x-8&&o.x<w.x+w.w+8&&abs(o.y-w.y+2)<13)||buil
 const cover=o=>inTrench(o)?.5:inCrater(o)?.6:1;
 const puff=(x,y,n,o)=>{if(parts.length>420)return;for(let i=0;i<n;i++){const a=o.a==null?R(TAU):o.a+R(o.sp||.3,-(o.sp||.3)),v=R(o.v,o.v*.25);parts.push({x,y,z:o.z||0,vx:cos(a)*v,vy:sin(a)*v*.8,vz:R(o.vz||0,0),t:0,T:R(o.T,o.T*.5),r:R(o.r,o.r*.5),c:o.c,k:o.k})}};
 const friends=()=>P.dead?[...men,...builds,G.hq]:[P,...men,...builds,G.hq];
-function boom(x,y,r,dmg,mine){
+function boom(x,y,r,dmg,mine,o){
   const loud=clamp(.45+r/110,.6,1.1);if(hypot(x-P.x,y-P.y)>560)play('far',{at:{x:P.x+(x-P.x)*.4,y:P.y+(y-P.y)*.4},v:loud,r:1.15});else play(r>=80?'bigboom':'boom',{at:{x,y},v:loud,r:r>=80?1:clamp(1.35-r/160,.85,1.2)});
- blast(x,y,r,mine);
+ blast(x,y,r*(o?.soft?.55:1),mine);
+ if(o?.pins)for(const e of foes)if(e.k!='tank'&&hypot(e.x-x,e.y-y)<r+(o.soft?115:65)){e.pin=max(e.pin||0,o.pins*R(1.1,.8));e.aim=e.burst=0}
+ if(G.atk&&mine)wires=wires.filter(w=>hypot(x-clamp(x,w.x,w.x+w.w),y-w.y+8)>r*.72);
   puff(x,y,1,{v:0,T:.32,r:r*4.4,k:'glow'});puff(x,y,8,{v:75,vz:60,T:1.5,r:r*.75,k:'smoke'});puff(x,y,16,{v:210,vz:250,T:.95,r:4.4,c:'#2b2116'});puff(x,y,7,{v:230,vz:160,T:.5,r:2.6,c:'#ffbd58'});
   for(const e of [...foes]){const d=hypot(e.x-x,e.y-y)-e.d.r;if(d<r)hurt(e,dmg*(d<r*.5?1:.65),atan2(e.y-y,e.x-x),190)}
   if(!mine)for(const f of friends()){const d=hypot(f.x-x,f.y-y)-(f.st?f.d.r*.6:0);if(d<r)harm(f,dmg*(f.st?2:inTrench(f)&&d>r*.4?.45:1),0,{x,y})}
-  const clear=abs(y-ty(x))>r+34&&abs(y-ty(x)-ETY+TY)>r+34&&y<TY;
-  if(r>=38&&clear&&craters.length<34){craters.push({x,y,r:r*.68});paintCrater(x,y,r*.68,1)}
+  const clear=KEEP.every(t=>abs(y-t-bay(x)*34)>r+34)&&y<HOME;
+  if(r>=38&&clear&&craters.length<(FY?48:34)){craters.push({x,y,r:r*.68});paintCrater(x,y,r*.68,1)}
   else{gc.fillStyle='#120d0855';gc.beginPath();gc.ellipse(x,y,r*.7,r*.5,0,0,TAU);gc.fill()}
 }
 function corpse(x,y,s,a){gc.save();gc.translate(x,y);gc.fillStyle='#2a100b90';gc.beginPath();gc.ellipse(0,0,R(15,9),R(8,5),0,0,TAU);gc.fill();gc.rotate((cos(a)>0?1:-1)*R(1.75,1.35));gc.globalAlpha=.75;gc.drawImage(s.walk[1].c,-19,-30,40,56);gc.restore()}
 function hurt(e,d,a=0,kb=50){
-  if(e.dead)return;e.hp-=d;e.hit=.09;const heavy=e.k=='tank'||e.d.plate;if(e.k!='tank'){e.vx+=cos(a)*kb*(heavy?.25:1);e.vy+=sin(a)*kb*(heavy?.25:1)}
-  if(heavy){puff(e.x,e.y,3,{z:18,a,v:130,vz:60,T:.25,r:2,c:'#ffd58a'});play('metal',{at:e,v:.6,r:e.k=='tank'?.8:1})}else{play('hit',{at:e,v:.55});puff(e.x,e.y,4,{z:17,a,sp:.6,v:90,vz:40,T:.4,r:2.4,c:'#5a1712'})}
-  if(e.hp>0)return;e.dead=1;G.kills++;if(e.k!='tank'&&R()<.6)play('death',{at:e,v:.5,r:R(1.08,.92)});G.sup+=e.k=='tank'?14:e.d.cost>2?2:R()<.5?1:0;if(up('rum'))P.hp=min(maxHp(),P.hp+up('rum'));
+  if(e.dead)return;e.hp-=d;e.hit=.09;const heavy=e.k=='tank'||e.d.plate,nest=e.k=='nest';if(e.k!='tank'&&!nest){e.vx+=cos(a)*kb*(heavy?.25:1);e.vy+=sin(a)*kb*(heavy?.25:1)}
+  if(nest){play('bag',{at:e,v:.7});puff(e.x,e.y,3,{z:16,v:80,vz:60,T:.4,r:2.6,c:'#8a764f'})}
+  else if(heavy){puff(e.x,e.y,3,{z:18,a,v:130,vz:60,T:.25,r:2,c:'#ffd58a'});play('metal',{at:e,v:.6,r:e.k=='tank'?.8:1})}else{play('hit',{at:e,v:.55});puff(e.x,e.y,4,{z:17,a,sp:.6,v:90,vz:40,T:.4,r:2.4,c:'#5a1712'})}
+  if(e.hp>0)return;e.dead=1;G.kills++;if(e.k!='tank'&&!nest&&R()<.6)play('death',{at:e,v:.5,r:R(1.08,.92)});G.sup+=e.k=='tank'?14:nest?7:e.d.cost>2?2:R()<.5?1:0;if(up('rum'))P.hp=min(maxHp(),P.hp+up('rum'));
   if(e.k=='tank'){boom(e.x,e.y-10,85,110,1);gc.save();gc.translate(e.x,e.y);gc.fillStyle='#0f0c08b0';gc.beginPath();gc.ellipse(0,-8,68,32,0,0,TAU);gc.fill();gc.drawImage(spr.tank.c,-62,-64,140,72);gc.fillStyle='#15100bb0';gc.beginPath();gc.ellipse(0,-26,54,24,0,0,TAU);gc.fill();gc.restore();drops.push({x:e.x,y:e.y+20,k:'tin',t:0},{x:e.x+26,y:e.y+20,k:'bomb',t:0})}
+  else if(nest){G.atk?.nests.push(e);play('wreck',{at:e});jolt(e.x,e.y,.3,.3);puff(e.x,e.y,9,{v:90,vz:70,T:1,r:24,k:'smoke'});gc.fillStyle='#120d0870';gc.beginPath();gc.ellipse(e.x,e.y,36,20,0,0,TAU);gc.fill()}
   else{if(e.k=='flamer')boom(e.x,e.y,60,60,1);corpse(e.x,e.y,spr[e.k],a)}
   const q=R();if(q<.05)drops.push({x:e.x,y:e.y,k:'tin',t:0});else if(q<.085)drops.push({x:e.x,y:e.y,k:'bomb',t:0});
 }
@@ -554,13 +623,13 @@ function harm(f,d,gas,src){
     if(P.hp<=0){P.hp=0;play('death',{v:1});corpse(P.x,P.y,spr.hero,1);if(P.load){for(let i=0;i<P.load;i++)crates.push({x:P.x+i*18,y:P.y});P.load=0}cancelPlace();if(G.lives>0){G.lives--;P.dead=4;banner('You fell',`Back at the bunker in 4 seconds`)}else{P.dead=99;G.over=1.7}}return}
   f.hp-=d;f.hit=.1;if(f.st){puff(f.x,f.y,3,{z:14,v:70,vz:60,T:.4,r:2.6,c:'#8a764f'})}else puff(f.x,f.y,3,{z:16,v:60,vz:40,T:.4,r:2.2,c:'#6a1b14'});
   if(f.hp>0){if(f.st)play(f.k=='gun'?'metal':'bag',{at:f,v:.6});else if(gas)play('cough',{at:f,v:.5,r:R(1.15,.9)});else{play('hit',{at:f,v:.5});if(R()<.3)play('pain',{at:f,v:.5,r:R(1.12,.9)})}return}
-  if(f==G.hq){play('foewhistle',{wait:.9,v:1.6});G.hq.hp=0;G.over=2;boom(CX,HQY-20,90,0,1);banner('The bunker is lost')}
+  if(f==G.hq){play('foewhistle',{wait:.9,v:1.6});G.hq.hp=0;G.over=2;boom(CX,HQY-20,90,0,1);banner(G.atk?.taken?'The flag has fallen':'The bunker is lost')}
   else if(f.st){builds.splice(builds.indexOf(f),1);play('wreck',{at:f});jolt(f.x,f.y,.35,.3);puff(f.x,f.y,9,{v:90,vz:70,T:.9,r:20,k:'smoke'})}
   else{men.splice(men.indexOf(f),1);play('death',{at:f,v:.7});corpse(f.x,f.y,spr[f.k=='rifle'?'tommy':f.k],1);if(f.load)crates.push({x:f.x,y:f.y})}
 }
 const glow=(x,y,r,z=16)=>parts.push({x,y,z,vx:0,vy:0,vz:0,t:0,T:.07,r,k:'glow'});
-function fire(o,a,dmg,t=.5,pierce=0){shots.push({x:o.x+cos(a)*20,y:o.y+sin(a)*20,vx:cos(a)*620,vy:sin(a)*620,dmg,pierce,seen:[],t,mine:1});glow(o.x+cos(a)*30,o.y+sin(a)*25,32)}
-function foeShot(e,a,v,d){play(e.k=='gunner'||e.k=='tank'?'foemg':'foe',{at:e,v:.8});shots.push({x:e.x+cos(a)*22,y:e.y+sin(a)*20,vx:cos(a)*v,vy:sin(a)*v,dmg:d,t:1.7,seen:[]});glow(e.x+cos(a)*28,e.y+sin(a)*24,28)}
+function fire(o,a,dmg,t=.5,pierce=0){shots.push({x:o.x+cos(a)*20,y:o.y+sin(a)*20,vx:cos(a)*620,vy:sin(a)*620,dmg,pierce,seen:[],t,mine:1,tr:inTrench(o)});glow(o.x+cos(a)*30,o.y+sin(a)*25,32)}
+function foeShot(e,a,v,d){play(e.k=='gunner'||e.k=='tank'||e.k=='nest'?'foemg':'foe',{at:e,v:.8});shots.push({x:e.x+cos(a)*22,y:e.y+sin(a)*20,vx:cos(a)*v,vy:sin(a)*v,dmg:d,t:1.7,seen:[]});glow(e.x+cos(a)*28,e.y+sin(a)*24,28)}
 const nearest=(o,r,list=foes)=>{let b,m=r;for(const e of list){const d=hypot(e.x-o.x,e.y-o.y)-(e.d?.r||0);if(!e.dead&&d<m){m=d;b=e}}return b};
 function cluster(o,r,min0=0){let t,m=-1;for(const e of foes){const l=hypot(e.x-o.x,e.y-o.y);if(l>r||l<min0||e.dead)continue;let s=e.k=='tank'?6:0;for(const f of foes)if(hypot(e.x-f.x,e.y-f.y)<62)s++;if(s>m){m=s;t=e}}return t}
 const lob=(o,t,T,r,dmg,z)=>shells.push({x:t.x+(t.vx||0)*T*.7,y:t.y+(t.vy||0)*T*.7,fx:o.x,fy:o.y,t:0,T,r,dmg,mine:1,lob:1,z});
@@ -581,18 +650,21 @@ function cancelPlace(){place=null;$('#placing').hidden=true}
 function shop(){
   if(mode!='play'||G.over)return;cancelPlace();
   $('#have').textContent=`${G.sup} supplies, ${men.length} ${men.length==1?'man':'men'}`;
-  const tile=([k,b])=>`<button data-k="${k}" ${G.sup<b.cost?'disabled':''}><svg viewBox="0 0 44 44"><path d="${b.icon}"/></svg><span><b>${b.n}</b>${b.d}</span><i>${b.cost}</i></button>`,all=Object.entries(BUILD);
-  $('#builds').innerHTML=all.filter(b=>!b[1].man).map(tile).join('');$('#men').innerHTML=all.filter(b=>b[1].man).map(tile).join('');show('shop');
+  const tile=([k,b])=>`<button data-k="${k}" ${G.sup<b.cost?'disabled':''}><svg viewBox="0 0 44 44"><path d="${b.icon}"/></svg><span><b>${b.n}</b>${k=='sapper'&&G.atk?'Cuts wire, repairs':b.d}</span><i>${b.cost}</i></button>`,all=Object.entries(BUILD);
+  $('#builds').innerHTML=all.filter(b=>!b[1].man&&(b[1].call?G.atk:!G.atk||G.atk.taken)).map(tile).join('');$('#men').innerHTML=all.filter(b=>b[1].man).map(tile).join('');show('shop');
 }
-function buy(k){const b=BUILD[k];if(G.sup<b.cost)return;if(b.man){G.sup-=b.cost;addMan(k);play('kit');shop0()}else{show('play');place=k;$('#placing').hidden=false;$('#what').textContent=b.n}}
+function buy(k){const b=BUILD[k];if(G.sup<b.cost)return;if(b.call){G.sup-=b.cost;G.atk[k]++;play('kit');shop0()}else if(b.man){G.sup-=b.cost;addMan(k);play('kit');shop0()}else{show('play');place=k;$('#placing').hidden=false;$('#what').textContent=b.n}}
 const shop0=()=>{mode='play';shop()};
-function order(){G.order=G.order=='hold'?'follow':'hold';if(G.order=='follow')play('charge',{r:1.08});else play('kit');banner(G.order=='hold'?'Hold the trench':'On me!')}
+function order(){G.order=G.order=='hold'?'follow':'hold';if(G.order=='follow')play('charge',{r:1.08});else play('kit');banner(G.order=='hold'?(G.atk?.phase=='assault'?'Charge!':'Hold the trench'):'On me!')}
 
 /* ---------- One tick ---------- */
 function walk(o,x,y,sp,dt,stop=6){const dx=x-o.x,dy=y-o.y,l=hypot(dx,dy);let s=l>stop?sp:0;if(s&&inWire(o))s*=.5;const k=min(1,dt*9);o.vx+=(dx/(l||1)*s-o.vx)*k;o.vy+=(dy/(l||1)*s-o.vy)*k;o.x=clamp(o.x+o.vx*dt,14,W-14);o.y=clamp(o.y+o.vy*dt,ETY+60,H-20);o.step+=hypot(o.vx,o.vy)*dt*.14;return l<=stop}
 function soldier(m,dt){
   const d=MEN[m.k];m.cd-=dt;m.hit-=dt;m.kick=max(0,m.kick-dt*8);const t=nearest(m,d.range+(inTrench(m)?20:0)),close=t&&hypot(t.x-m.x,t.y-m.y)-t.d.r<20;
-  let x=m.px,y=ty(m.px)+m.row;
+  const A=G.atk,going=A&&A.phase=='assault';let x=m.px,y=ty(m.px)+m.row;
+  if(A&&!A.taken){x=lane(m);y=ty(x)+m.row;
+    // over the top: keep behind the barrage, then move and fire by turns until the trench is reached
+    if(going){y=max(FY+bay(x)*34+m.row,A.creep?A.creep.y+125+(m.post%3)*18:0)+(m.back?60:0);if(t&&!A.creep&&m.y>FY+110&&(now+m.post*1.37)%4.4<1.7){x=m.x;y=m.y}}}
   if(G.order=='follow'&&!P.dead&&!m.back){const a=m.post*2.4,r=26*Math.sqrt(m.post+2);x=P.x+cos(a)*r;y=P.y+sin(a)*r*.7}
   // Medics spread over the wounded: bad wounds first, then light ones. Spare medics double up, two to a man at most,
   // and leave again as soon as somebody has no medic at all.
@@ -604,13 +676,15 @@ function soldier(m,dt){
     if(!m.pat){let q=1e9;for(const f of all){const h=f.hp/full(f),c=on(f).length;if(f==m||h>=.95||c>1)continue;const v=hypot(f.x-m.x,f.y-m.y)+h*300+(h>=.8?400:0)+c*3000;if(v<q){q=v;m.pat=f}}}
     const w=m.pat;if(w){const o=on(w)[0];x=w.x+((o?m.post<o.post:m.x<w.x)?-15:15);y=w.y+6;if(hypot(w.x-m.x,w.y-m.y)<34){w.hp=min(full(w),w.hp+dt*13);if(R()<dt*.8)play('kit',{at:w,v:.45});if(R()<dt*4)puff(w.x,w.y,1,{z:26,v:8,vz:24,T:.7,r:4,c:'#e9dcc0'})}}
   }
+  if(going&&m.k=='sapper'&&wires.length&&!A.creep){const c=w=>({x:clamp(m.x,w.x+8,w.x+w.w-8),y:w.y+8}),w=wires.reduce((a,b)=>{const p=c(a),q=c(b);return hypot(p.x-m.x,p.y-m.y)<=hypot(q.x-m.x,q.y-m.y)?a:b}),p=c(w);
+    if(hypot(p.x-m.x,p.y-m.y)<330){x=p.x;y=p.y;if(hypot(x-m.x,y-m.y)<14&&(w.cut=(w.cut||0)+dt)>2.2){wires.splice(wires.indexOf(w),1);play('metal',{at:m,v:.6});puff(m.x,m.y,5,{z:14,v:60,vz:70,T:.5,r:2,c:'#b5ae9c'})}}}
   // Sappers bring in every crate first, then repair. Each stays on one building until it is whole.
   m.work=0;
   if(m.k=='sapper'){
     const mates=men.filter(o=>o!=m&&o.k=='sapper'),free=(list,key)=>{const f=list.filter(o=>!mates.some(q=>q[key]==o));return f.length?f:list};
     if(m.load){m.haul=null;x=DX;y=DY+16;if(hypot(x-m.x,y-m.y)<26){m.load=0;G.sup+=CRATE;play('drop',{at:m,v:.7})}}
     else if(crates.length){m.fix=null;if(!crates.includes(m.haul))m.haul=nearest(m,5000,free(crates,'haul'));const c=m.haul;x=c.x;y=c.y;if(hypot(x-m.x,y-m.y)<18){crates.splice(crates.indexOf(c),1);m.load=1;play('crate',{at:m,v:.6})}}
-    else{m.haul=null;const all=[...builds,G.hq];if(!all.includes(m.fix)||m.fix.hp>=m.fix.mhp)m.fix=null;
+    else{m.haul=null;const all=A&&!A.taken?[...builds]:[...builds,G.hq];if(!all.includes(m.fix)||m.fix.hp>=m.fix.mhp)m.fix=null;
       if(!m.fix){let q=1e9;for(const o of free(all.filter(o=>o.hp>0&&o.hp<o.mhp*.98),'fix')){const v=hypot(o.x-m.x,o.y-m.y)+o.hp/o.mhp*250;if(v<q){q=v;m.fix=o}}}
       const w=m.fix;if(w){x=w.x+(w.k=='hq'?40:0);y=w.y+24;if(hypot(x-m.x,y-m.y)<14&&!G.over){m.work=atan2(w.y-10-m.y,w.x-m.x+8);w.hp=min(w.mhp,w.hp+dt*20);if((m.tap=(m.tap||0)-dt)<=0){m.tap=.45;m.kick=1.6;play('hammer',{at:m,v:.7});puff(w.x+R(18,-18),w.y,3,{z:14,v:40,vz:60,T:.4,r:2.8,c:'#d8c48c'})}}}}
   }
@@ -629,9 +703,9 @@ function emplacement(b,dt){
   if(b.k=='aid')for(const f of P.dead?men:[P,...men])if(hypot(f.x-b.x,f.y-b.y)<120)f.hp=min(f==P?maxHp():menHp(f.k),f.hp+dt*5);
 }
 function step(dt){
-  now+=dt;G.t+=dt;feel(dt);
+  now+=dt;G.t+=dt;feel(dt);if(G.atk&&!G.over)attackTick(dt);
   if(G.over){G.over-=dt;if(G.over<=0)return finish(false);dt*=.35}
-  if(P.dead&&!G.over&&(P.dead-=dt)<=0){P.dead=0;P.hp=maxHp();P.x=CX;P.y=HQY+16;P.vx=P.vy=0;P.bombs=max(2,P.bombs)}
+  if(P.dead&&!G.over&&(P.dead-=dt)<=0){P.dead=0;P.hp=maxHp();P.x=base().x;P.y=base().y+2;P.vx=P.vy=0;P.bombs=max(2,P.bombs)}
   // you
   const [ix,iy]=G.over||P.dead?[0,0]:wish(),tr=inTrench(P);let sp=BASE.speed*(1+.12*up('boots'));if(!tr&&!up('boots')&&inCrater(P))sp*=.8;if(inWire(P))sp*=.45;if(P.load)sp*=.88;P.cover=cover(P)<1;
   P.vx+=(ix*sp-P.vx)*min(1,dt*13);P.vy+=(iy*sp-P.vy)*min(1,dt*13);if(!P.dead){P.x=clamp(P.x+P.vx*dt,18,W-18);P.y=clamp(P.y+P.vy*dt,ETY+70,H-22)}
@@ -656,10 +730,10 @@ function step(dt){
   if(truck){const v=truck.wait>0?0:120;truck.x+=v*dt;if(!truck.done&&truck.x>CX-90){truck.done=1;truck.wait=2}if(truck.wait>0){truck.wait-=dt;if(truck.n&&truck.wait<2-(4-truck.n)*.35){truck.n--;crates.push({x:CX-120+truck.n*34+R(8,-8),y:ROAD-36+R(5,-5)});play('crate',{at:{x:truck.x,y:ROAD}})}}if(truck.x>W+90)truck=null}
   // calm between waves, then the attack
   if(G.lull>0){G.lull-=dt;if(G.lull<=0)startWave()}
-  G.spawn-=dt;const n=G.wave,cap=min(64,20+n*4.5),live=G.queue.length||foes.length>3;
+  G.spawn-=dt;const n=lvl(),cap=min(64,20+n*4.5),live=G.queue.length||foes.length>3;
   if(G.queue.length&&G.spawn<=0&&foes.length<cap){G.spawn=max(.35,1.05-n*.07);for(let i=0;i<1+(R()<.4)+(n>4)+(n>6)+(n>9);i++)if(G.queue.length)spawn(G.queue.shift())}
   if(!G.lull&&n>1&&live&&(G.shell-=dt)<=0){G.shell=max(3,8-n*.36)*R(1.2,.8);const o=R()<.35&&!P.dead?P:pickOf([...men,...builds,P]);for(let i=0;i<(n>8?3:n>4?2:1);i++)incoming(o.x+R(85,-85),o.y+R(60,-60),1.6+i*.28,54,30)}
-  if(!G.lull&&n>2&&live&&(G.gas-=dt)<=0){G.gas=max(10,20-n*.6);gas.push({x:clamp(W*G.side[1]+R(240,-240),60,W-60),y:TY-R(120,40),r:0,R:R(82,58),t:0,T:12});const c=gas[gas.length-1];play('hiss',{at:c});play('gong',{at:{x:CX,y:TY},v:.8})}
+  if(!G.lull&&n>2&&live&&(G.gas-=dt)<=0){G.gas=max(10,20-n*.6);const up0=G.atk&&!G.atk.taken;gas.push({x:clamp((up0?P.x:W*G.side[1])+R(240,-240),60,W-60),y:up0?max(FY+130,P.y-R(190,90)):TY-R(120,40),r:0,R:R(82,58),t:0,T:12});const c=gas[gas.length-1];play('hiss',{at:c});play('gong',{at:{x:CX,y:G.atk?P.y+150:TY},v:.8})}
   for(const c of gas){c.t+=dt;c.y+=9*dt;c.x+=sin(c.t*.6)*5*dt;c.r=c.R*min(1,c.t/1.6)*min(1,(c.T-c.t)/2);c.k=(c.k||0)-dt;if(!up('mask')&&c.k<=0){c.k=.45;for(const f of P.dead?[...men]:[P,...men])if(hypot(c.x-f.x,c.y-f.y)<c.r*.8)harm(f,f==P?3.5:2.2,1)}}
   gas=gas.filter(c=>c.t<c.T);
   // the enemy
@@ -667,34 +741,38 @@ function step(dt){
   for(let i=0;i<foes.length;i++){const e=foes[i],d=e.d;e.hit-=dt;e.cd-=dt;
     // soldiers come first, structures only when they are nearer by a good margin
     let T=G.hq,bl=1e9;for(const f of soft){const l=hypot(f.x-e.x,f.y-e.y)-(f.st?f.d.r*.7:0),q=l+(f.st&&d.range?70:f.st?35:0);if(q<bl){bl=q;T=f}}
-    const dx=T.x-e.x,dy=T.y-e.y,l0=hypot(dx,dy)||1,l=max(1,l0-(T.st?T.d.r*.7:0)),a=atan2(dy,dx),see=l<330;
+    const dx=T.x-e.x,dy=T.y-e.y,l0=hypot(dx,dy)||1,l=max(1,l0-(T.st?T.d.r*.7:0)),a=atan2(dy,dx),see=l<330,blind=G.atk&&l>70&&G.atk.smokes.length&&smoked(e,T),rng=d.range*(e.post&&e.k!='nest'?1.12:1);if(e.pin>0)e.pin-=dt;
     let go=1,mx=dx/l0,my=dy/l0;if(!see){mx=sin(e.step*.3+e.side)*.25;my=1;if(e.y>TY+60){mx=dx/l0;my=dy/l0}}
     if(d.range){if(e.aim>0||e.burst)go=0;else if(l<d.range*.85){const press=e.cd>.5&&l>(e.k=='flamer'?50:e.k=='tank'?120:75);go=press?.6:.3;if(!press){mx=-dy/l0*e.side;my=dx/l0*e.side}}}else if(l<d.r+13)go=0;
-    let s=d.sp*go;if(e.k!='tank'){const w=inWire(e);if(w){s*=.35;if(w.st){w.hp-=dt*9;hurt0(e,dt*7);if(w.hp<=0)builds.splice(builds.indexOf(w),1)}}if(inTrench(e))s*=.7}else{if(e.aim>0)s=0;for(const b of [...builds])if((b.k=='wire'||b.k=='wall')&&hypot(b.x-e.x,b.y-e.y)<b.d.r+34)harm(b,dt*160)}
+    if(e.flee){mx=sin(e.side*3+e.x)*.25;my=-1;go=1.7;if(e.y<60){e.dead=1;continue}}
+    // the garrison holds its posts; raiders rush anyone close, and once you are in, the rest close along the trench
+    if(e.post&&!e.flee){if(e.k!='nest'&&G.atk.breach&&abs(T.x-e.x)>110)e.post.x+=Math.sign(T.x-e.x)*d.sp*.9*dt;if(!d.range&&l<190)e.post=null;else{const u=e.post.x-e.x,v=(e.k=='nest'?e.post.y:FY+bay(e.post.x)*34+4)-e.y,q=hypot(u,v);go=q>7&&d.sp?1:0;mx=u/(q||1);my=v/(q||1)}}
+    if(e.pin>0&&!e.flee)go*=.15;
+    let s=d.sp*go;if(e.k=='nest'){e.x=e.post.x;e.y=e.post.y}else if(e.k!='tank'){const w=inWire(e);if(w){s*=.35;if(w.st){w.hp-=dt*9;hurt0(e,dt*7);if(w.hp<=0)builds.splice(builds.indexOf(w),1)}}if(inTrench(e))s*=.7}else{if(e.aim>0)s=0;for(const b of [...builds])if((b.k=='wire'||b.k=='wall')&&hypot(b.x-e.x,b.y-e.y)<b.d.r+34)harm(b,dt*160)}
     if(!e.aim)e.ang=see?a:atan2(my,mx);
-    for(let j=i+1;j<foes.length;j++){const f=foes[j],ex=e.x-f.x,ey=e.y-f.y,q=hypot(ex,ey)||1,m=d.r+f.d.r;if(q<m){const u=(m-q)/q*.5,w=e.k=='tank'?0:1,z=f.k=='tank'?0:1;e.x+=ex*u*w;e.y+=ey*u*w;f.x-=ex*u*z;f.y-=ey*u*z}}
+    for(let j=i+1;j<foes.length;j++){const f=foes[j],ex=e.x-f.x,ey=e.y-f.y,q=hypot(ex,ey)||1,m=d.r+f.d.r;if(q<m){const u=(m-q)/q*.5,w=e.k=='tank'||e.k=='nest'?0:1,z=f.k=='tank'||f.k=='nest'?0:1;e.x+=ex*u*w;e.y+=ey*u*w;f.x-=ex*u*z;f.y-=ey*u*z}}
     if(e.k!='tank')for(const b of builds)if(b.d.solid&&abs(e.x-b.x)<b.d.r+8&&abs(e.y-b.y)<20){const s=e.x<b.x?-1:1;e.x+=s*46*dt;if(b!=T||d.range)my=e.y<b.y?min(my,0):max(my,0)}
     e.vx+=(mx*s-e.vx)*min(1,dt*7);e.vy+=(my*s-e.vy)*min(1,dt*7);e.x=clamp(e.x+e.vx*dt,14,W-14);e.y=clamp(e.y+e.vy*dt,40,H-24);e.step+=hypot(e.vx,e.vy)*dt*.14;
-    if(G.over||T.hp<=0)continue;const pow=1+.06*n;
+    if(G.over||T.hp<=0||e.flee)continue;if(e.pin>0||blind){e.aim=0;if(e.pin>0)e.burst=0;if(!e.burst)continue}const pow=1+.06*n;
     if(!d.range){if(l<d.r+18&&e.cd<=0){e.cd=d.cd;e.kick=1;play('melee',{at:e,v:.7});harm(T,d.dmg*pow,0,e)}}
     else if(e.aim>0){e.aim-=dt;if(e.aim<=0){e.aim=0;e.cd=d.cd*R(1.2,.85);
         if(e.k=='rifle')foeShot(e,e.ang+R(.06,-.06),285,d.dmg*pow);
         if(e.k=='bomber')incoming(T.x+(T.vx||0)*.4+R(16,-16),T.y+(T.vy||0)*.4+R(14,-14),1.05,42,d.dmg,{fx:e.x,fy:e.y,lob:1});
-        if(e.k=='gunner'||e.k=='flamer'){e.burst=e.k=='gunner'?7:12;e.bt=0}
+        if(e.k=='gunner'||e.k=='flamer'||e.k=='nest'){e.burst=e.k=='flamer'?12:e.k=='nest'?10:7;e.bt=0}
         if(e.k=='tank'){play('cannon',{at:e});jolt(e.x,e.y,.5,.6);const m=e.x+(dx>0?72:-72);glow(m,e.y-28,90,0);incoming(T.x+(T.vx||0)*.6,T.y+(T.vy||0)*.6,.95,54,d.dmg,{fx:m,fy:e.y,lob:1})}}}
-    else if(!e.burst&&e.cd<=0&&l<d.range)e.aim=e.k=='tank'?.7:.6;
+    else if(!e.burst&&e.cd<=0&&l<rng)e.aim=e.k=='tank'?.7:.6;
     if(e.burst&&(e.bt-=dt)<=0){e.burst--;
-      if(e.k=='gunner'){e.bt=.11;foeShot(e,e.ang+R(.17,-.17),300,d.dmg)}
+      if(e.k=='gunner'||e.k=='nest'){e.bt=.11;if(e.k=='nest'){e.kick=.6;e.ang+=clamp(atan2(sin(a-e.ang),cos(a-e.ang)),-.05,.05)}foeShot(e,e.ang+R(.17,-.17),300,d.dmg)}
       else{e.bt=.08;if(!buf)synth.flame();const da=atan2(sin(a-e.ang),cos(a-e.ang));e.ang+=clamp(da,-.06,.06);puff(e.x+cos(e.ang)*24,e.y+sin(e.ang)*24,3,{z:15,a:e.ang,sp:.22,v:260,T:.42,r:26,k:'glow'});for(const f of soft)if(hypot(f.x-e.x,f.y-e.y)<112){const q=atan2(f.y-e.y,f.x-e.x)-e.ang;if(abs(atan2(sin(q),cos(q)))<.36)harm(f,d.dmg*.13,0,e)}}}
     if(e.k=='tank'){if((e.mg-=dt)<=0){e.mg=e.mgn?.17:2.8;e.mgn=e.mgn?e.mgn-1:4;if(l<300)foeShot(e,a+R(.22,-.22),240,4)}if((e.crush||0)<now)for(const f of soft)if(hypot(f.x-e.x,f.y-e.y)<48){e.crush=now+.7;harm(f,20,0,e)}if(R()<dt*4)puff(e.x-(dx>0?44:-44),e.y-44,1,{v:12,vz:26,T:1.3,r:22,k:'smoke'})}
   }
   // bullets
   for(const b of shots){b.t-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
-    if(b.mine){for(const e of foes)if(!e.dead&&!b.seen.includes(e)&&hypot(e.x-b.x,(e.y-(e.k=='tank'?14:0))-b.y)<e.d.r+6){b.seen.push(e);hurt(e,b.dmg*(e.k=='tank'?.55:1),atan2(b.vy,b.vx));if(b.pierce--<=0){b.t=0;break}}}
+    if(b.mine){for(const e of foes)if(!e.dead&&!b.seen.includes(e)&&hypot(e.x-b.x,(e.y-(e.k=='tank'?14:0))-b.y)<e.d.r+6){b.seen.push(e);hurt(e,b.dmg*(e.k=='tank'||e.k=='nest'?.55:e.post&&!b.tr&&inTrench(e)?.45:1),atan2(b.vy,b.vx));if(b.pierce--<=0){b.t=0;break}}}
     else{const q=hypot(P.x-b.x,P.y-b.y);if(!b.wz&&q<48&&q>14&&!P.dead){b.wz=1;play('whiz',{v:.7,pan:clamp((b.x-P.x)/50,-.7,.7)})}for(const f of soft){if(f.hp<=0)continue;if(f.st?abs(f.x-b.x)<f.d.r&&abs(f.y-b.y)<(f.k=='hq'?34:13):hypot(f.x-b.x,f.y-b.y)<11){b.t=0;const c=f.st?1:cover(f);harm(f,b.dmg*c,0,{x:b.x-b.vx*.2,y:b.y-b.vy*.2});if(f==P&&c<1&&R()<.3)splat(b.x-b.vx*.1,b.y-b.vy*.1,.1,'mud',.6);if(c<1){play('dirt',{at:b,v:.6});puff(b.x,b.y,4,{v:70,vz:70,T:.4,r:2.5,c:'#6b5739'})}break}}}
   }
   shots=shots.filter(b=>b.t>0);
-  for(const s of [...shells])if((s.t+=dt)>=s.T){s.done=1;boom(s.x,s.y,s.r,s.dmg,s.mine)}
+  for(const s of [...shells])if((s.t+=dt)>=s.T){s.done=1;boom(s.x,s.y,s.r,s.dmg,s.mine,s)}
   shells=shells.filter(s=>!s.done);foes=foes.filter(e=>!e.dead);
   for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(!p.k){p.vz-=640*dt;if(p.z<0){p.z=0;p.vx=p.vy=0}}else{p.vx*=.95;p.vy*=.95;p.vz*=.98}}
   parts=parts.filter(p=>p.t<p.T);
@@ -704,36 +782,41 @@ function step(dt){
     if(e&&dog.cd<=0&&hypot(e.x-dog.x,e.y-dog.y)<24){dog.cd=.8;play('dog',{at:dog});hurt(e,20+16*up('dog'),atan2(dy,dx),70)}}
   if(!P.dead)for(const d of drops){d.t+=dt;if(hypot(d.x-P.x,d.y-P.y)<28||dog&&hypot(d.x-dog.x,d.y-dog.y)<14){d.got=1;play('kit');if(d.k=='tin')P.hp=min(maxHp(),P.hp+18);else P.bombs=min(9,P.bombs+1)}}
   drops=drops.filter(d=>!d.got&&d.t<35);
-  if(!G.over&&!G.lull&&!G.queue.length&&!foes.length&&!shells.some(s=>!s.mine)){G.clear=(G.clear||0)+dt;if(G.clear>1){G.clear=0;waveDone()}}
+  if(!G.over&&!G.lull&&(!G.atk||G.atk.phase=='counter')&&!G.queue.length&&!foes.length&&!shells.some(s=>!s.mine)){G.clear=(G.clear||0)+dt;if(G.clear>1){G.clear=0;waveDone()}}
   follow(min(1,dt*6));
 }
 const hurt0=(e,d)=>{e.hp-=d;if(e.hp<=0)hurt(e,1)};
-function follow(k){const o=P.dead?{x:CX,y:HQY-120}:P;cam.x+=(clamp(o.x,view.w/2,max(view.w/2,W-view.w/2))-cam.x)*k;cam.y+=(clamp(o.y-view.h*.1,view.h/2,H-view.h/2)-cam.y)*k}
-function record(){best={wave:max(best.wave,G.wave),kills:max(best.kills,G.kills)};store.set('best2',best)}
+function follow(k){const o=P.dead&&!G.atk?{x:CX,y:HQY-120}:P;cam.x+=(clamp(o.x,view.w/2,max(view.w/2,W-view.w/2))-cam.x)*k;cam.y+=(clamp(o.y-view.h*.1,view.h/2,H-view.h/2)-cam.y)*k}
+function record(){if(G.atk){const n=G.wave-(G.atk.phase=='done'?0:1);bestA={wave:max(bestA.wave,n),kills:max(bestA.kills,G.kills)};return store.set('bestA',bestA)}best={wave:max(best.wave,G.wave),kills:max(best.kills,G.kills)};store.set('best2',best)}
 function waveDone(){
-  if(P.dead){P.dead=0;P.x=CX;P.y=HQY+16;P.hp=maxHp()}
+  if(P.dead){P.dead=0;P.x=base().x;P.y=base().y+2;P.hp=maxHp()}
   P.hp=min(maxHp(),P.hp+30);P.bombs=min(9,P.bombs+1);G.sup+=14+G.wave;for(const m of men)m.hp=min(menHp(m.k),m.hp+30);
-  if(men.filter(m=>m.k=='rifle').length<4)addMan('rifle');if(G.wave%3==0)G.lives++;
-  play('cheer',{v:.9});cancelPlace();record();if(G.wave==GOAL&&!G.endless)return finish(true);offer();
+  if(men.filter(m=>m.k=='rifle').length<4)addMan('rifle');if(G.atk||G.wave%3==0)G.lives++;if(G.atk){G.atk.phase='done';G.atk.smoke++}
+  play('cheer',{v:.9});cancelPlace();record();if(G.wave==(G.atk?SECTORS.length:GOAL)&&!G.endless)return finish(true);offer();
 }
-function offer(){
-  const pool=UPS.filter(u=>up(u[0])<u[2]&&(u[0]!='mask'||G.wave>1)),c=[];while(c.length<3&&pool.length)c.push(pool.splice(floor(R(pool.length)),1)[0]);
-  $('#pick h2').textContent=`Wave ${G.wave} held`;
+function offer(head,text){
+  const pool=UPS.filter(u=>up(u[0])<u[2]&&(u[0]!='mask'||G.wave>1||G.atk)),c=[];while(c.length<3&&pool.length)c.push(pool.splice(floor(R(pool.length)),1)[0]);
+  $('#pick h2').textContent=head||(G.atk?'Counter-attack beaten':`Wave ${G.wave} held`);$('#pick p').textContent=text||(G.atk?'Choose one supply before the next trench.':'Choose one supply before the next whistle.');
   $('#cards').innerHTML=c.map(u=>`<button data-k="${u[0]}"><svg viewBox="0 0 44 44"><path d="${u[4]}"/></svg><div><b>${u[1]}</b><span>${u[3]}</span><em>${up(u[0])?`Level ${up(u[0])+1} of ${u[2]}`:'New'}</em></div></button>`).join('');
   pickAt=performance.now();show('pick');
 }
-let pickAt=0;
-function choose(k){P.up[k]=up(k)+1;if(k=='kit')P.hp=min(maxHp(),P.hp+45);if(k=='bombs')P.bombs=min(9,P.bombs+2);if(k=='grit')for(const m of men)m.hp=menHp(m.k);play('kit');G.wave++;shells=[];shots=[];gas=[];show('play');lull(24)}
+let pickAt=0,bestA=store.get('bestA')||{wave:0,kills:0};
+function choose(k){P.up[k]=up(k)+1;if(k=='kit')P.hp=min(maxHp(),P.hp+45);if(k=='bombs')P.bombs=min(9,P.bombs+2);if(k=='grit')for(const m of men)m.hp=menHp(m.k);play('kit');if(G.atk?.phase=='dig'){show('play');return banner('Dig in',`They are massing on the ${G.side[0]}`)}if(G.atk)return nextTrench();G.wave++;shells=[];shots=[];gas=[];show('play');lull(24)}
 function finish(won){
-  record();if(won){G.wave++;save();G.wave--;const r=store.get('run2');if(r)store.set('run2',{...r,endless:true})}else store.set('run2',null);
-  $('#end h2').textContent=won?'Relieved':'Line broken';$('#end p').textContent=won?`Your trench held for all ${GOAL} waves. You can walk back, or stay and see how long it lasts.`:G.hq.hp<=0?`The enemy took your bunker on wave ${G.wave}.`:`You fell on wave ${G.wave} with no reinforcements left.`;
-  $('#stats').innerHTML=[[G.wave,won?'waves held':'wave reached'],[G.kills,'enemies stopped'],[best.wave,'best wave']].map(s=>`<div><b>${s[0]}</b>${s[1]}</div>`).join('');
+  const A=G.atk,key=runKey();record();if(won)store.set(key,{...pack(),wave:G.wave+1,endless:true,...(A?{builds:null}:{})});else store.set(key,null);
+  $('#end h2').textContent=won?(A?'Breakthrough':'Relieved'):A?'Attack failed':'Line broken';
+  $('#end p').textContent=A?(won?`You broke through all ${SECTORS.length} trenches. You can walk back, or push on into open country.`:G.hq.hp<=0?`They took ${A.taken?'back the trench':'your bunker'}. You got as far as ${SECTORS[G.wave-1]||'trench '+G.wave}.`:`You fell at ${SECTORS[G.wave-1]||'trench '+G.wave} with no reinforcements left.`)
+    :won?`Your trench held for all ${GOAL} waves. You can walk back, or stay and see how long it lasts.`:G.hq.hp<=0?`The enemy took your bunker on wave ${G.wave}.`:`You fell on wave ${G.wave} with no reinforcements left.`;
+  $('#endless').textContent=A?'Push on':'Keep holding';
+  $('#stats').innerHTML=(A?[[G.wave-(A.phase=='done'?0:1),'trenches taken'],[G.kills,'enemies stopped'],[bestA.wave,'most taken']]:[[G.wave,won?'waves held':'wave reached'],[G.kills,'enemies stopped'],[best.wave,'best wave']]).map(s=>`<div><b>${s[0]}</b>${s[1]}</div>`).join('');
   $('#endless').hidden=!won;if(won){play('whistle');play('cheer',{wait:.8})}show('end');
 }
+const PAUSE=$('#paused p').textContent;
 function show(m){
   mode=m;stick.on=0;for(const id of ['title','pick','paused','end','shop'])$('#'+id).hidden=id!=m;$('#hud').hidden=m=='title'||m=='end';
+  $('#paused p').textContent=G?.atk?'Creep up behind the shells, craters give cover, and smoke blinds their guns. Clear the trench, then hold the flag until the counter-attack breaks.':PAUSE;
   for(const id of ['acts','side','banner'])$('#'+id).hidden=m!='play';$('#placing').hidden=m!='play'||!place;$('#ready').hidden=true;
-  if(m=='title'){const r=store.get('run2');$('#cont').hidden=!(r?.v==2);if(r)$('#cont').textContent=`Continue wave ${r.wave}`;if(best.kills)$('#best').textContent=`Best: wave ${best.wave}, ${best.kills} stopped in one run`;paintTitle()}
+  if(m=='title'){const r=store.get('run2'),q=store.get('atk1');$('#cont').hidden=!(r?.v==2);if(r)$('#cont').textContent=`Continue wave ${r.wave}`;$('#cont2').hidden=!(q?.v==2);if(q)$('#cont2').textContent=`Continue trench ${q.wave}`;if(best.kills||bestA.kills)$('#best').textContent='Best: '+[best.kills&&`wave ${best.wave} held`,bestA.kills&&`${bestA.wave} trench${bestA.wave==1?'':'es'} taken`].filter(Boolean).join(', ');paintTitle()}
 }
 
 /* ---------- Rendering ---------- */
@@ -753,7 +836,7 @@ const bar=(o,y,w,mx,col)=>{if(o.hp>=mx-1)return;g.fillStyle='#0d0b08d0';g.fillRe
 function drawBuild(o,ghosted){
   if(o.k=='wire'){g.save();drawWire({x:o.x-42,y:o.y,w:84});g.restore();g.save();g.translate(o.x,o.y);bar(o,8,44,o.d.hp,'#d8c48c');g.restore();return}
   g.save();g.translate(o.x,o.y);const f=o.hit>0;
-  if(o.k=='wall')put(SB.wall,f);if(o.k=='aid')put(SB.aid,f);if(o.k=='hq')put(SB.hq,f);
+  if(o.k=='wall')put(SB.wall,f);if(o.k=='aid')put(SB.aid,f);if(o.k=='hq')put(SB.hq,f);if(o.k=='flag'){put(SB.flag,f);const w=calm?0:sin(now*4)*3;g.fillStyle='#c22a1f';g.strokeStyle='#15120d';g.lineWidth=1.6;g.beginPath();g.moveTo(2,-86);g.quadraticCurveTo(18,-92+w,38,-85-w);g.lineTo(36,-62-w);g.quadraticCurveTo(18,-68+w,2,-63);g.closePath();g.fill();g.stroke()}
   if(o.k=='nest'||o.k=='mortar'||o.k=='gun'){put(SB.nestB,f);const l=cos(o.ang)>=0?1:-1;
     if(o.k=='nest'){g.save();g.translate(0,3);man({step:.5},spr.mg,l,0,o.ang,o.kick||0);g.restore()}
     if(o.k=='mortar'){g.save();g.translate(-13,2);man({step:.5},spr.tommy,1,0,.5);g.restore();g.save();g.translate(8,4+(o.kick||0)*3);put(SB.mortar,f);g.restore()}
@@ -774,7 +857,7 @@ function render(){
     if(d.k=='tin'){g.fillStyle='#ece3cb';g.beginPath();g.roundRect(-9,-7,18,13,2);g.fill();g.stroke();g.fillStyle='#c22a1f';g.fillRect(-1.7,-5,3.4,9);g.fillRect(-4.5,-2.2,9,3.4)}
     else{g.fillStyle='#858050';g.beginPath();g.ellipse(0,0,6,8,0,0,TAU);g.fill();g.stroke();g.beginPath();g.moveTo(-6,-2);g.lineTo(6,-2);g.moveTo(-6,3);g.lineTo(6,3);g.moveTo(0,-8);g.lineTo(0,8);g.stroke();g.fillStyle='#d5c994';g.fillRect(-2.5,-11,5,4)}g.restore()}
   const list=[],add=(o,k)=>{if(vis(o,k==2?120:100))list.push([o.y,o,k])};
-  for(const e of foes)add(e,0);for(const o of wires)if(o.x<cam.x+w/2&&o.x+o.w>cam.x-w/2&&vis({x:cam.x,y:o.y}))list.push([o.y,o,1]);for(const o of stumps)add(o,2);if(!P.dead)list.push([P.y,P,3]);if(dog)add(dog,4);for(const o of men)add(o,5);for(const o of builds)add(o,6);add(G.hq,6);for(const o of bags)add(o,7);add({x:DX,y:DY},8);if(truck)add({x:truck.x,y:ROAD+8},9);
+  for(const e of foes)add(e,0);for(const o of wires)if(o.x<cam.x+w/2&&o.x+o.w>cam.x-w/2&&vis({x:cam.x,y:o.y}))list.push([o.y,o,1]);for(const o of stumps)add(o,2);if(!P.dead)list.push([P.y,P,3]);if(dog)add(dog,4);for(const o of men)add(o,5);for(const o of builds)add(o,6);add(G.hq,6);if(G.atk?.bunker)add(G.atk.bunker,6);for(const o of bags)add(o,7);if(!G.atk)add({x:DX,y:DY},8);if(truck)add({x:truck.x,y:ROAD+8},9);
   list.sort((a,b)=>a[0]-b[0]);
   for(const [,o,k] of list){
     if(k==1){drawWire(o);continue}if(k==7){bag(g,o.x,o.y,o.i);bag(g,o.x+11,o.y+8,o.i+1);continue}if(k==6){drawBuild(o);continue}
@@ -786,8 +869,9 @@ function render(){
       if(k==3){g.strokeStyle='#fff2cf';g.lineWidth=2;if(P.cover)g.setLineDash([5,4]);g.beginPath();g.ellipse(0,1,18,8,0,0,TAU);g.stroke();g.setLineDash([]);g.fillStyle='#fff2cf';g.beginPath();g.moveTo(-5,-55);g.lineTo(5,-55);g.lineTo(0,-49);g.fill()}
       else bar(o,-52,24,menHp(o.k),'#9fc0d8');
       man(o,k==3?spr.hero:spr[o.k=='rifle'?'tommy':o.k],f,o.hit>0,o.ang,o.kick);if(o.load)for(let i=0;i<o.load;i++)g.drawImage(SB.crate.c,-13-f*9,-34-i*12,26,24)}
+    else if(o.k=='nest'){o.kick=max(0,(o.kick||0)-.06);put(SB.nestB,o.hit>0);g.save();g.translate(0,3+(o.pin>0?9:0));man({step:.5},spr.gunner,cos(o.ang)>=0?1:-1,0,o.ang,o.kick);g.restore();put(SB.nestF,o.hit>0);bar(o,16,44,o.mhp,'#ff4a38');if(o.aim>0){g.fillStyle='#e0392b';g.beginPath();g.moveTo(-3,-62);g.lineTo(3,-62);g.lineTo(1,-54);g.lineTo(-1,-54);g.fill();g.fillRect(-1.3,-52,2.6,2.6)}}
     else if(o.k=='tank'){g.fillStyle='#0007';g.beginPath();g.ellipse(4,0,58,14,0,0,TAU);g.fill();g.save();if(cos(o.ang)<0)g.scale(-1,1);g.translate(0,sin(o.step*9)*.7);put(spr.tank,o.hit>0);g.restore();g.fillStyle='#0d0b08d0';g.fillRect(-36,-72,72,7);g.fillStyle='#c22a1f';g.fillRect(-35,-71,70*max(0,o.hp/o.mhp),5)}
-    else{o.kick=max(0,(o.kick||0)-.06);if(o.d.plate)g.scale(1.15,1.15);man(o,spr[o.k],cos(o.ang)>=0?1:-1,o.hit>0,o.ang+(o.d.range?0:sin(now*7+o.side)*.2),-o.kick*2);
+    else{o.kick=max(0,(o.kick||0)-.06);if(o.d.plate)g.scale(1.15,1.15);if(o.pin>0&&!o.flee){g.translate(0,3);g.scale(1,.78)}man(o,spr[o.k],cos(o.ang)>=0?1:-1,o.hit>0,o.ang+(o.d.range?0:sin(now*7+o.side)*.2),-o.kick*2);
       if(o.aim>0&&o.k!='rifle'){g.fillStyle='#e0392b';g.beginPath();g.moveTo(-3,-54);g.lineTo(3,-54);g.lineTo(1,-46);g.lineTo(-1,-46);g.fill();g.fillRect(-1.3,-44,2.6,2.6)}}
     g.restore();
   }
@@ -799,6 +883,7 @@ function render(){
   g.globalCompositeOperation='lighter';for(const p of parts)if(p.k=='glow'){const k=p.t/p.T,r=p.r*(.5+k*.5)/2;g.globalAlpha=(1-k)*(calm?.45:.9);g.drawImage(GLOW,p.x-r,p.y-p.z-r,r*2,r*2)}
   g.globalCompositeOperation='source-over';
   for(const c of gas){g.globalAlpha=.8*min(1,c.r/c.R);for(let i=0;i<6;i++){const a=i*1.05+c.t*.16,r=c.r*.85;g.drawImage(GAS,c.x+cos(a)*c.r*.42-r,c.y+sin(a)*c.r*.36-r,r*2,r*2)}}
+  if(G.atk)for(const c of G.atk.smokes){if(c.r<2)continue;g.globalAlpha=.68*min(1,c.r/c.R);for(let i=0;i<6;i++){const a=i*1.05+c.t*.2+c.x,r=c.r*.95;g.drawImage(SMOG,c.x+cos(a)*c.r*.45-r,c.y-10+sin(a)*c.r*.36-r,r*2,r*2)}}
   g.globalAlpha=.14;for(let i=0;i<5;i++){const r=240,x=((i*430+now*13)%(W+500))-250,y=(i*387+130)%H;g.drawImage(PALE,x-r,y-r*.5,r*2,r)}g.globalAlpha=1;
   // screen space
   g.setTransform(view.d,0,0,view.d,0,0);g.strokeStyle='#cfc8b32e';g.lineWidth=1;g.beginPath();for(const r of rain){if(mode=='play'&&!calm){r.y+=13;r.x-=2.4;if(r.y>view.ch){r.y=-20;r.x=R(view.cw+60)}}g.moveTo(r.x,r.y);g.lineTo(r.x-r.l*.18,r.y+r.l)}g.stroke();
@@ -810,16 +895,20 @@ function render(){
 function minimap(){
   const k=88/W,x0=14,y0=88,dot=(o,c,r)=>{g.fillStyle=c;g.fillRect(x0+o.x*k-r/2,y0+o.y*k-r/2,r,r)};
   g.fillStyle='#14110cc0';g.fillRect(x0-2,y0-2,92,H*k+4);
-  if(G.lull>0&&G.side||G.t<8){g.fillStyle=`rgba(200,45,32,${.4+(calm?0:sin(now*5)*.18)})`;g.fillRect(x0+(G.side[1]*W-170)*k,y0,340*k,TY*k*.55)}
-  g.strokeStyle='#cdb98a';g.lineWidth=2;g.beginPath();for(let x=0;x<=W;x+=20)g.lineTo(x0+x*k,y0+ty(x)*k);g.stroke();g.strokeStyle='#8d3a30';g.beginPath();g.moveTo(x0,y0+ETY*k);g.lineTo(x0+88,y0+ETY*k);g.stroke();
+  if((G.lull>0&&G.side||G.t<8)&&(!G.atk||G.atk.taken)){g.fillStyle=`rgba(200,45,32,${.4+(calm?0:sin(now*5)*.18)})`;g.fillRect(x0+(G.side[1]*W-170)*k,y0,340*k,TY*k*.55)}
+  g.strokeStyle='#cdb98a';g.lineWidth=2;g.beginPath();for(let x=0;x<=W;x+=20)g.lineTo(x0+x*k,y0+ty(x)*k);g.stroke();if(!G.atk||!G.atk.taken){const e=(FY||ETY)*k;g.strokeStyle=FY?'#ff4a38':'#8d3a30';g.beginPath();g.moveTo(x0,y0+e);g.lineTo(x0+88,y0+e);g.stroke()}if(G.atk)for(const c of G.atk.smokes){g.fillStyle='#cfc9b860';g.beginPath();g.arc(x0+c.x*k,y0+c.y*k,c.r*k,0,TAU);g.fill()}
   dot(G.hq,'#efe6cf',7);for(const b of builds)dot(b,'#a8925c',3);for(const c of crates)dot(c,'#f0c960',3);for(const m of men)dot(m,'#8fc3e8',3);for(const e of foes)dot(e,'#ff4a38',e.k=='tank'?6:3);if(!P.dead)dot(P,'#fff',5);
   g.strokeStyle='#efe6cf60';g.lineWidth=1;g.strokeRect(x0+(cam.x-view.w/2)*k,y0+(cam.y-view.h/2)*k,view.w*k,view.h*k);
 }
 const shown={};const setText=(q,v)=>{if(shown[q]!==v){shown[q]=v;$(q).textContent=v}},setBar=(q,v)=>{v=v.toFixed(0)+'%';if(shown[q]!==v){shown[q]=v;$(q).style.width=v}};
 function hud(){
-  setText('#hptext',`${G.sup} supplies`);setBar('#hp i',max(0,P.hp)/maxHp()*100);setBar('#hqbar i',G.hq.hp/G.hq.mhp*100);setText('#lives',`${G.lives} reinforcement${G.lives==1?'':'s'}`);
-  setText('#wave','Wave '+G.wave);setText('#left',G.lull>0?`Attack in ${Math.ceil(G.lull)}`:(G.queue.length+foes.length)+' left');
-  setText('#bomb b',P.bombs+'');$('#bomb').classList.toggle('none',P.bombs<1);setText('#order',G.order=='hold'?'Hold':'Follow');
+  setText('#hptext',`${G.sup} supplies`);setBar('#hp i',max(0,P.hp)/maxHp()*100);if(G.atk?.phase!='assault')setBar('#hqbar i',G.hq.hp/G.hq.mhp*100);setText('#lives',`${G.lives} reinforcement${G.lives==1?'':'s'}`);
+  const A=G.atk,go=A?.phase=='assault',N=A?alive().length:0;
+  setText('#wave',A?'Trench '+G.wave:'Wave '+G.wave);setText('#left',G.lull>0?`${!A?'Attack':A.taken?'They attack':'Whistle'} in ${ceil(G.lull)}`:go?`${N} defending`:(G.queue.length+foes.length)+' left');
+  if(go)setBar('#hqbar i',min(1,N/A.total)*100);if(shown.go!==go){shown.go=go;$('#hqbar i').style.background=go?'#ff4a38':''}
+  if(shown.A!==!!A){shown.A=!!A;$('#smoke').hidden=$('#guns').hidden=!A}if(A){setText('#smoke b',A.smoke+'');setText('#guns b',A.guns+'');for(const k of ['smoke','guns'])$('#'+k).classList.toggle('none',A[k]<1||A.phase=='ready')}
+  setText('#build',A&&!A.taken?'Supply':'Build');setText('#ready',A?.taken?'Let them come':'Blow the whistle now');
+  setText('#bomb b',P.bombs+'');$('#bomb').classList.toggle('none',P.bombs<1);setText('#order',G.order=='hold'?(go?'Charge':'Hold'):'Follow');
   $('#ready').hidden=mode!='play'||!(G.lull>0)||!!place;if(place)$('#put').disabled=!ghost().ok;
 }
 function paintTitle(){
@@ -853,13 +942,13 @@ cv.addEventListener('pointermove',e=>{if(!stick.on||e.pointerId!=stick.id)return
 for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId==stick.id)stick.on=0});
 $('#hud').style.pointerEvents='none';
 addEventListener('touchmove',e=>{if(mode=='play')e.preventDefault()},{passive:false});addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k.startsWith('arrow'))e.preventDefault();if(k==' '&&mode=='play'){e.preventDefault();if(!e.repeat)bomb()}if((k=='escape'||k=='p')&&!e.repeat){if(mode=='play')pause();else if(mode=='paused'||mode=='shop')show('play')}if(!e.repeat&&mode=='play'){if(k=='b')shop();else if(k=='q')order();else if(k=='enter'&&place)putDown()}else if(k=='b'&&mode=='shop')show('play');if(mode=='pick'&&'123'.includes(k))$('#cards').children[k-1]?.click()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k.startsWith('arrow'))e.preventDefault();if(k==' '&&mode=='play'){e.preventDefault();if(!e.repeat)bomb()}if((k=='escape'||k=='p')&&!e.repeat){if(mode=='play')pause();else if(mode=='paused'||mode=='shop')show('play')}if(!e.repeat&&mode=='play'){if(k=='b')shop();else if(k=='q')order();else if(k=='e')callSmoke();else if(k=='r')callGuns();else if(k=='enter'&&place)putDown()}else if(k=='b'&&mode=='shop')show('play');if(mode=='pick'&&'123'.includes(k))$('#cards').children[k-1]?.click()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 const pause=()=>{if(mode=='play'){show('paused');for(const k in keys)keys[k]=0}};
 addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend?.()}else ac?.resume?.()});
 $('#bomb').addEventListener('pointerdown',e=>{e.preventDefault();bomb()});
-$('#start').onclick=()=>{audioOn();newRun()};$('#cont').onclick=()=>{audioOn();newRun(store.get('run2'))};$('#again').onclick=()=>{audioOn();newRun()};
-$('#endless').onclick=()=>{G.endless=true;offer()};$('#build').onclick=shop;$('#shut').onclick=()=>show('play');$('#order').onclick=order;$('#put').onclick=putDown;$('#stop').onclick=cancelPlace;$('#ready').onclick=()=>{if(G.lull>0)G.lull=.01};
+$('#start').onclick=()=>{audioOn();newRun()};$('#cont').onclick=()=>{audioOn();newRun(store.get('run2'))};$('#attack').onclick=()=>{audioOn();newAttack()};$('#cont2').onclick=()=>{audioOn();newRun(store.get('atk1'))};$('#again').onclick=()=>{audioOn();G.atk?newAttack():newRun()};
+$('#endless').onclick=()=>{G.endless=true;offer()};$('#smoke').onclick=callSmoke;$('#guns').onclick=callGuns;$('#build').onclick=shop;$('#shut').onclick=()=>show('play');$('#order').onclick=order;$('#put').onclick=putDown;$('#stop').onclick=cancelPlace;$('#ready').onclick=()=>{if(G.lull>0)G.lull=.01};
 for(const id of ['#builds','#men'])$(id).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)buy(b.dataset.k)};
 $('#home').onclick=$('#quit').onclick=()=>show('title');
 document.addEventListener('click',e=>{if(e.target.closest('button'))play('click')});
@@ -871,9 +960,9 @@ const showMute=()=>{$('#waves').style.opacity=muted?.15:1};showMute();
 $('#mute').onclick=()=>{muted=!muted;store.set('mute',muted);if(out)out.gain.value=muted?0:.8;showMute()};
 document.fonts?.ready.then(()=>{});
 
-window.game={step,bomb,choose,newRun,buy,putDown,cancelPlace,addMan,addBuild,keys,BUILD,UPS,view:()=>view,get s(){return{mode,G,P,foes,men,builds,shells,gas,craters,crates}}}; // for testing from the console
-const boot=d=>{resize();show('title');if(d?.run?.v==2){store.set('run2',d.run);newRun(d.run);pause()}requestAnimationFrame(frame)};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({run:mode=='title'||mode=='end'?null:store.get('run2')}));
+window.game={newAttack,callSmoke,callGuns,step,bomb,choose,newRun,buy,putDown,cancelPlace,addMan,addBuild,keys,BUILD,UPS,view:()=>view,get s(){return{mode,G,P,foes,men,builds,shells,gas,craters,crates}}}; // for testing from the console
+const boot=d=>{resize();show('title');if(d?.run?.v==2){store.set(d.run.atk?'atk1':'run2',d.run);newRun(d.run);pause()}requestAnimationFrame(frame)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({run:mode=='title'||mode=='end'?null:store.get(runKey())}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
