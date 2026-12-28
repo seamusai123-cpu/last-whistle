@@ -512,7 +512,7 @@ const addBuild=(k,x,y,hp)=>{const b={k,d:BUILD[k],x,y,hp:hp||BUILD[k].hp,mhp:BUI
 function newRun(s){freshFx();s=s||{};setMap(s.atk?'attack':'hold');buildGround();
   G={wave:s.wave||1,kills:s.kills||0,sup:s.sup??50,lives:s.lives??3,endless:!!s.endless,order:'hold',queue:[],t:0,spawn:0,shell:6,gas:8,over:0,lull:0,hq:{k:'hq',x:CX,y:HQY,hp:s.hq||900,mhp:900,st:1,hit:0,d:{r:58}}};
   P={x:CX+20,y:TY+20,vx:0,vy:0,hp:s.hp||BASE.hp,bombs:s.bombs??BASE.bombs,up:s.up||{},cd:0,lewis:2,burst:0,bcd:0,shot:0,mel:0,mort:3,ang:-1.5,fx:0,fy:-1,step:0,hit:0,still:0,kick:0,load:0,dead:0};
-  if(s.atk)G.atk={phase:'ready',taken:0,smoke:s.smoke??2,guns:s.guns??1,smokes:[],calls:[],nests:[],creep:null,reserve:5+G.wave*4,next:10,total:1};
+  if(s.atk)G.atk={phase:'ready',taken:0,smoke:s.smoke??2,guns:s.guns??1,smokes:[],calls:[],nests:[],creep:null,pace:32,reserve:5+G.wave*4,next:10,total:1};
   men=[];builds=[];foes=[];shots=[];shells=[];parts=[];gas=[];drops=[];crates=[];truck=null;dog=null;place=null;
   for(const k of s.men||['rifle','rifle','rifle','mg','sapper']){addMan(k);const m=men[men.length-1];m.x=m.px;m.y=ty(m.px)}
   if(G.atk){assemble();return}
@@ -525,7 +525,7 @@ const newAttack=()=>newRun({atk:1,sup:ATTACK.sup,lives:ATTACK.lives,men:ATTACK.m
 const alive=()=>foes.filter(e=>!e.flee&&!e.dead);
 function assemble(){
   G.side=SIDE[1];const A=G.atk,n=G.wave,l=lvl(),post=(k,x,y)=>{spawn(k);const e=foes[foes.length-1];e.x=x;e.y=y??FY+bay(x)*34+R(9,-5);e.post={x:e.x,y:e.y};return e};
-  const nests=1+ceil(n*.7),extra=max(0,men.length-9-n*2),guard=ceil(8+n*4+extra*.45),kinds=Object.keys(FOES).filter(k=>FOES[k].from<=l&&k!='armour');
+  const nests=1+ceil(n*.7),extra=max(0,men.length-9-n*2),guard=ceil(8+n*5+extra*.75),kinds=Object.keys(FOES).filter(k=>FOES[k].from<=l&&k!='armour');
   for(let i=0;i<nests;i++){const x=(i+.5)/nests*W+R(60,-60);post('nest',clamp(x,70,W-70),FY+88)}
   for(let i=0;i<guard;i++)post(R()<.6?'rifle':pickOf(kinds),clamp((i+R(.9,.1))/guard*W,25,W-25));
   for(const m of men){m.x=lane(m);m.y=ty(m.x)+m.row}
@@ -533,7 +533,7 @@ function assemble(){
   banner(SECTORS[n-1]||`Trench ${n}`,n==1?'Wait for the whistle, then stay behind our barrage':n==2?'Gas ahead. Smoke hides you, craters shield you':n==3?'Expect a tank when they come back':`${nests} machine gun nests. Use smoke and guns`);
 }
 // Before their trench is taken, your men bunch up around the lane you choose
-const lane=m=>clamp((P?P.x:CX)+(m.px-CX)*.46,24,W-24);
+const lane=m=>clamp((G.atk.lane??CX)+(m.px-CX)*.46,24,W-24);
 function goOver(){
   const A=G.atk;A.phase='assault';G.t=0;G.shell=7;G.gas=9;A.creep={y:HOME-235,t:0,hold:3};
   play('whistle');play('charge',{wait:.9});play('foewhistle',{wait:2.4});banner('Over the top','Follow the shells. When they lift, rush the trench');
@@ -549,7 +549,9 @@ function attackTick(dt){
   for(const c of A.smokes){c.t+=dt;c.x+=4*dt;c.r=c.t<0?0:c.R*min(1,c.t/.9)*min(1,(c.T-c.t)/2.5)}A.smokes=A.smokes.filter(c=>c.t<c.T);
   for(const c of A.calls)if((c.t-=dt)<=0)incoming(clamp(c.x,20,W-20),c.y,.55,58,95,{mine:1,pins:3});A.calls=A.calls.filter(c=>c.t>0);
   // the creeping barrage: a wall of our own shells that walks up to their trench
-  const c=A.creep;if(c){if(c.y>FY+165)c.y-=25*dt;else c.hold-=dt;
+  // the squad's lane drifts after you only once you have clearly moved over
+  if(!P.dead&&abs(P.x-(A.lane??=CX))>85)A.lane+=Math.sign(P.x-A.lane)*(A.phase=='ready'?90:14)*dt;
+  const c=A.creep;if(c){if(c.y>FY+165)c.y-=A.pace*dt;else c.hold-=dt;
     if((c.t-=dt)<=0){c.t=.3;incoming(clamp(P.x+R(330,-330),20,W-20),c.y+R(38,-38),.6,46,20,{mine:1,pins:2.2,soft:1})}
     if(c.hold<=0){A.creep=null;if(A.phase=='assault'&&!P.dead)banner('Guns lifted','Into the trench!')}}
   if(A.phase!='assault')return;
@@ -575,7 +577,7 @@ function callTruck(){if(!truck)truck={x:-80,n:3+(G.wave>5)}}
 function startWave(){
   if(G.atk?.phase=='ready'){G.lull=0;return goOver()}
   const n=lvl(),A=G.atk;G.lull=0;G.queue=[];G.t=0;G.spawn=.5;G.shell=8;G.gas=9;
-  let left=(12+n*6+n*n*.95)*(A?1.2+max(0,men.length-9-G.wave*2)*.035:1);/* a bigger squad draws a bigger answer */const kinds=Object.keys(FOES).filter(k=>FOES[k].from<=n);
+  let left=(12+n*6+n*n*.95)*(A?1.15+G.wave*.06+max(0,men.length-9-G.wave*2)*.05:1);/* a bigger squad draws a bigger answer */const kinds=Object.keys(FOES).filter(k=>FOES[k].from<=n);
   while(left>0){const k=R()<.45?pickOf(['rifle','raider']):pickOf(kinds);G.queue.push(k);left-=FOES[k].cost}
   if(A){A.phase='counter';for(let i=0;i<floor((G.wave-1)/2);i++)G.queue.splice(floor(R(8,3)),0,'tank')}
   else if(n%4==0)for(let i=0;i<floor(n/4);i++)G.queue.splice(floor(R(6)),0,'tank');
@@ -658,13 +660,22 @@ const shop0=()=>{mode='play';shop()};
 function order(){G.order=G.order=='hold'?'follow':'hold';if(G.order=='follow')play('charge',{r:1.08});else play('kit');banner(G.order=='hold'?(G.atk?.phase=='assault'?'Charge!':'Hold the trench'):'On me!')}
 
 /* ---------- One tick ---------- */
-function walk(o,x,y,sp,dt,stop=6){const dx=x-o.x,dy=y-o.y,l=hypot(dx,dy);let s=l>stop?sp:0;if(s&&inWire(o))s*=.5;const k=min(1,dt*9);o.vx+=(dx/(l||1)*s-o.vx)*k;o.vy+=(dy/(l||1)*s-o.vy)*k;o.x=clamp(o.x+o.vx*dt,14,W-14);o.y=clamp(o.y+o.vy*dt,ETY+60,H-20);o.step+=hypot(o.vx,o.vy)*dt*.14;return l<=stop}
+function walk(o,x,y,sp,dt,stop=6){const dx=x-o.x,dy=y-o.y,l=hypot(dx,dy);let s=l>stop?min(sp,14+(l-stop)*6):0;if(s&&inWire(o))s*=.5;const k=min(1,dt*9);o.vx+=(dx/(l||1)*s-o.vx)*k;o.vy+=(dy/(l||1)*s-o.vy)*k;o.x=clamp(o.x+o.vx*dt,14,W-14);o.y=clamp(o.y+o.vy*dt,ETY+60,H-20);o.step+=hypot(o.vx,o.vy)*dt*.14;return l<=stop}
+// Crossing no man's land. Forward and sideways speed are set separately, so a man runs straight up his own lane,
+// eases into step behind the barrage, and stops to fire for a second or so instead of dithering
+function advance(m,t,sp,dt){
+  const A=G.atk,goal=FY+bay(m.x)*34+m.row+(m.back?46:0),line=A.creep?max(goal,A.creep.y+120+(m.post*7%5)*13+(m.back?45:0)):goal,left=m.y-line;
+  let v=A.creep?clamp((A.creep.y>FY+165?A.pace:0)+left*1.1,0,sp):clamp(left*4,-sp*.5,sp),side=clamp((lane(m)-m.x)*.9,-1,1)*(left>150?16:26);
+  if(left<14&&m.y<FY+70){const e=nearest(m,420,foes.filter(e=>!e.flee&&abs(e.y-m.y)<75&&e.k!='nest'));side=e&&abs(e.x-m.x)>70?Math.sign(e.x-m.x)*sp*.6:0} // in: work along the trench
+  m.run=(m.run??R(3.5,1.4))-dt;
+  if(!A.creep&&left>70){if(m.rest>0){m.rest-=dt;v=side=0;if(m.rest<=0)m.run=R(3.6,2)}else if(m.run<0&&t)m.rest=R(inCrater(m)?1.7:1.1,.7)}else m.rest=0;
+  if(inWire(m)){v*=.5;side*=.5}const k=min(1,dt*6);m.vx+=(side-m.vx)*k;m.vy+=(-v-m.vy)*k;m.x=clamp(m.x+m.vx*dt,14,W-14);m.y=clamp(m.y+m.vy*dt,ETY+60,H-20);m.step+=hypot(m.vx,m.vy)*dt*.14;return v<8;
+}
 function soldier(m,dt){
   const d=MEN[m.k];m.cd-=dt;m.hit-=dt;m.kick=max(0,m.kick-dt*8);const t=nearest(m,d.range+(inTrench(m)?20:0)),close=t&&hypot(t.x-m.x,t.y-m.y)-t.d.r<20;
-  const A=G.atk,going=A&&A.phase=='assault';let x=m.px,y=ty(m.px)+m.row;
+  const A=G.atk,going=A&&A.phase=='assault';let charge=0,x=m.px,y=ty(m.px)+m.row;
   if(A&&!A.taken){x=lane(m);y=ty(x)+m.row;
-    // over the top: keep behind the barrage, then move and fire by turns until the trench is reached
-    if(going){y=max(FY+bay(x)*34+m.row,A.creep?A.creep.y+125+(m.post%3)*18:0)+(m.back?60:0);if(t&&!A.creep&&m.y>FY+110&&(now+m.post*1.37)%4.4<1.7){x=m.x;y=m.y}}}
+    if(going&&G.order!='follow'){charge=1;x=m.x;y=FY+bay(x)*34+m.row}}
   if(G.order=='follow'&&!P.dead&&!m.back){const a=m.post*2.4,r=26*Math.sqrt(m.post+2);x=P.x+cos(a)*r;y=P.y+sin(a)*r*.7}
   // Medics spread over the wounded: bad wounds first, then light ones. Spare medics double up, two to a man at most,
   // and leave again as soon as somebody has no medic at all.
@@ -688,7 +699,7 @@ function soldier(m,dt){
       if(!m.fix){let q=1e9;for(const o of free(all.filter(o=>o.hp>0&&o.hp<o.mhp*.98),'fix')){const v=hypot(o.x-m.x,o.y-m.y)+o.hp/o.mhp*250;if(v<q){q=v;m.fix=o}}}
       const w=m.fix;if(w){x=w.x+(w.k=='hq'?40:0);y=w.y+24;if(hypot(x-m.x,y-m.y)<14&&!G.over){m.work=atan2(w.y-10-m.y,w.x-m.x+8);w.hp=min(w.mhp,w.hp+dt*20);if((m.tap=(m.tap||0)-dt)<=0){m.tap=.45;m.kick=1.6;play('hammer',{at:m,v:.7});puff(w.x+R(18,-18),w.y,3,{z:14,v:40,vz:60,T:.4,r:2.8,c:'#d8c48c'})}}}}
   }
-  const there=walk(m,x,y,d.sp*(m.load?.75:1),dt);
+  const there=charge&&x==m.x?advance(m,t,d.sp,dt):walk(m,x,y,d.sp*(m.load?.75:1),dt);
   if(t){m.ang=atan2(t.y-m.y,t.x-m.x);const rate=1+.2*up('drill');
     if(close){if(m.cd<=0){m.cd=.75;m.kick=-1.5;play('melee',{at:m,v:.6});hurt(t,22,m.ang,130)}}
     else if(m.k=='mg'){if(m.burst){if((m.bt-=dt)<=0){m.bt=.09;m.burst--;m.kick=.6;play('mg',{at:m,v:.6});fire(m,m.ang+R(.1,-.1),d.dmg)}}else if(m.cd<=0){m.cd=d.cd/rate;m.burst=8;m.bt=0}}
