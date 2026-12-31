@@ -1,6 +1,6 @@
 # Last Whistle
 
-A First World War trench game with three modes: hold the line for 12 waves, go over the top and take five enemy trenches, or fight for the whole front in a tug of war. Runs in a phone browser and plays offline once it is on the home screen.
+A First World War trench game with three modes: hold the line for 12 waves, go over the top and take five enemy trenches, or fight for the whole front in a tug of war. Both sides have tanks, and you can drive yours. Day turns to night, and gunfire and explosions light the field. Runs in a phone browser and plays offline once it is on the home screen.
 
 ## Install
 
